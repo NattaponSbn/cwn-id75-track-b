@@ -1,0 +1,14 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*storage*.json
+*.pem
+*.key
+# large / withheld
+hidden_eval/
+weights/
+*.pt
+node_modules/
+__pycache__/
+.DS_Store
