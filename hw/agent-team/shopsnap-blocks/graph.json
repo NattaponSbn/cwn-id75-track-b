@@ -1,0 +1,165 @@
+{
+ "goal": "ShopSnap B: ตรวจรับบล็อก B01–B12 ตาม plan/blocks.json (รหัสบล็อกตรงกับ blocks.json)",
+ "defaults": {
+  "difficulty": 1,
+  "timeout": 600
+ },
+ "nodes": [
+  {
+   "id": "B01",
+   "depends_on": [],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B01 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: โครง docker-compose 5 service · .env.example · Next.js scaffold พอร์ต 3430. ไฟล์หลักของบล็อก: docker-compose.yml (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `docker compose config --services | sort` ได้ 5 บรรทัดพอดี db · mock-ai-0 · mock-ai-1 · nginx · web และ web publish 3430:3430 · .env.example มี AI_MODE=mock ENABLE_TEST_API=1 TEST_KEY=hw-test-key BUG_MODE=0 MOCK_DELAY_MS=200 STUDENT_TAG=hw-75b-7fhuqx AI_BASE_URL=http://nginx:8080 AI_MODEL=shopsnap-vlm (ข้อกำหนดเว็บ ส่วน 1 · V1) · มี web/package.json (scripts dev/build/start/migrate/seed/test) · web/Dockerfile · web/tsconfig.json · web/next.config.mjs · web/app/api/health/route.ts ตอบ 200 {\"status\":\"ok\"} · .gitignore มี .env และ logs/*.log. งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B02",
+   "depends_on": [],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B02 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: โลโก้ ShopSnap (PNG). ไฟล์หลักของบล็อก: web/public/logo.png (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: ไฟล์ PNG จริง (8 ไบต์แรก 89 50 4E 47 0D 0A 1A 0A) สี่เหลี่ยมจัตุรัส ไอคอนถุงช้อปปิ้งมีป้ายราคา/แท็กสินค้าและสัญลักษณ์กล้องถ่ายรูปเล็ก สไตล์ flat ไม่มีตัวอักษร ไม่มีโลโก้หรือชื่อแบรนด์จริง พื้นหลังเรียบ อ่านออกที่ขนาด 32 px บน navbar. งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B03",
+   "depends_on": [
+    "B01"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B03 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: PostgreSQL schema (Outbox) · migrate/seed · session auth + RBAC (G12). ไฟล์หลักของบล็อก: web/db/schema.sql (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: web/db/schema.sql สร้างตารางตาม DESIGN §1.2 (users sessions batches items item_overrides upstream_stats system_state) พร้อม items.enqueue_order UNIQUE bigserial · items.dispatch_seq NULL ได้ · CHECK attempts 0–3 · CHECK status 7 ค่า · ดัชนี items(status,urgent,enqueue_order) · items(unit,created_at) · items(request_id) · `npm run migrate && npm run seed` รันซ้ำ 2 รอบไม่ error ได้ users 4 แถว (staff1/staff/U1 · staff2/staff/U2 · reviewer1/reviewer · admin1/admin · bcrypt ของ Hw-test-pass) · POST /api/auth/login รหัสถูก 200 + cookie HttpOnly · รหัสผิด 401 · `npx vitest run tests/access.test.ts` ผ่าน (G12 · V1 · V14). งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B04",
+   "depends_on": [
+    "B01"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "yolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B04 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: rules.ts: R1–R4 · G7 · G1–G3 · G6 · G8–G10 + อ่านขนาดภาพจริง (JPEG/PNG) + BUG_MODE=1 (3 บั๊ก) + unit tests. ไฟล์หลักของบล็อก: web/lib/rules.ts (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `cd web && npx vitest run tests/rules.test.ts tests/bugmode.test.ts tests/imagesize.test.ts tests/single-source.test.ts` ผ่านทั้งหมด: R1 conf_pct 49/50/51/79/80/81 → ALERT/WARN/WARN/WARN/OK/OK · R2 L 19/20/21/199/200/201 → WARN/OK/OK/OK/OK/WARN · R3 kP→WARN kA kC kF→OK · R4 S 49/50/51 → INVALID/OK/OK (ทดสอบทั้งแนวตั้ง 49×80 และแนวนอน 80×49) · TC-PRI-1 (P, conf 40)→ALERT · TC-PRI-2 (conf 40, S=49)→INVALID · G1 0/1/30/31 · G2 5242880 รับ 5242881 ปฏิเสธ · G3 ด่วน 5 รับ 6 ปฏิเสธ · G6 P+n 199/200 รับ 201 → Retry-After 60 และ 209 → 120 · G8 9/10/11 code point · G9 ปัดครึ่งขึ้น + NA · G10 เส้นแดง 750 tenths (749 แดง 750 ไม่แดง) · อ่านความกว้างสูงจาก header ของ JPEG (SOF) และ PNG (IHDR) ได้ตรงกับไฟล์จริง · BUG_MODE=1 เปลี่ยนผลเฉพาะ conf_pct=80→WARN · S=50→INVALID · P+n=200→429 ส่วนค่าอื่นทั้งหมดเท่า BUG_MODE=0 (V17) · process.env.BUG_MODE ถูกอ่านเฉพาะ web/lib/rules.ts และ web/lib/admission.ts. งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B05",
+   "depends_on": [
+    "B01"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B05 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: mock-ai-0/1 (OpenAI chat API · ชื่อไฟล์ kA_f90_d100 · logprobs · poison/fail2) + NGINX โหมดจำลอง least_conn/failover/log hw. ไฟล์หลักของบล็อก: nginx/nginx.conf.template (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `cd mock-ai && python3 -m pytest -q` ผ่าน: X-Item-Filename kA_f90_d100.jpg → content JSON {category:Apparel,gender:Unisex,colour:Black,description ยาว 100 ตัวอักษร} และ logprobs ที่ตัวแปลงตาม DESIGN §2.4 ได้ conf_pct=90 พอดี · kP/kC/kF/kA → Personal Care/Accessories/Footwear/Apparel · f0 f49 f50 f79 f80 f81 f100 ได้ conf_pct เท่าเลขในชื่อทุกค่า · d0 d19 d20 d200 d201 ได้ description ยาวตามเลข · kA_f90_d100_a.jpg เหมือน kA_f90_d100 · ชื่อไม่ตรงรูปแบบ (shirt.jpg) → kA_f90_d100 (TC-MOCK-1) · *poison* → 500 ทุก X-Item-Attempt · *fail2* → 500,500,200 ตาม attempt 1,2,3 (V10) · ไม่มี/ผิด Bearer → 401 · หน่วง MOCK_DELAY_MS · nginx/nginx.conf.template มี least_conn · server mock-ai-0:8001 และ mock-ai-1:8002 max_fails=1 fail_timeout=30s · proxy_buffering off · proxy_next_upstream error timeout non_idempotent · log_format hw ลงท้าย |hw-75b-7fhuqx · access_log /var/log/nginx/nginx_access.log hw · add_header X-Request-Id/X-Upstream always · client_max_body_size 32m · key ผิด → 401 และ `nginx -t` ผ่าน (V15 V16). งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B06",
+   "depends_on": [
+    "B03",
+    "B04"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "yolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B06 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: POST /api/batches (G1 G2 G3 G6 atomic + 429) · Dispatcher Outbox (G4 4:1 · G5 ลองซ้ำ 3 · conf_pct จาก logprobs) · Test API. ไฟล์หลักของบล็อก: web/lib/dispatcher.ts (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `cd web && npx vitest run tests/dispatcher.test.ts tests/parse-answer.test.ts` ผ่าน: ลำดับหยิบ (ปกติ 10 แล้วด่วน 5+5 → data-seq ด่วน 1–4 6–9 11–12 · ปกติ 5 10 13…) · parseAnswer ได้ conf_pct = floor(exp(Σ logprob ของ token ที่ทับค่า category)·100+1e-9) ตรงกับตัวอย่าง DESIGN §2.3 (App+arel → 96) · JSON เสีย/ไม่มี logprobs → null (ล้มเหลวลองใหม่) · desc_len นับ code point หลัง trim · และเมื่อ compose ขึ้น `bash web/scripts/smoke-dispatch.sh` พิมพ์ PASS ทุกข้อ: ชุด 30 ได้สถานะสุดท้ายครบใน 60 วินาที · data-seq ไม่ซ้ำเริ่ม 1 · fail2 ได้ผลปกติ attempts=3 · poison ได้ ERROR attempts=3 และรายการอื่นในชุดได้ผล (V10) · pause → ปกติ 200 รับ · ชุดถัดไปที่ทำให้ P+n=201 ได้ HTTP 429 + Retry-After: 60 และบันทึก 0 แถว · ชุดด่วนยังรับ (V11) · ชุด 31 / ด่วน 6 / ไฟล์ 5242881 ไบต์ / นามสกุล .gif ปฏิเสธ 422 และ 0 แถว (V7 V8) · /api/test/* ไม่มี X-Test-Key → 403. งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B07",
+   "depends_on": [
+    "B02",
+    "B03",
+    "B04"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "yolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B07 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: หน้าเว็บทั้งหมด + data-testid · results/override (G8) · report/CSV (G9–G11) · telemetry · build-stamp · RBAC (G12). ไฟล์หลักของบล็อก: web/app/results/page.tsx (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `cd web && npx next build` ผ่าน · `npx vitest run tests/report.test.ts` ผ่าน (นับรายงานจากสถานะหลังแก้ · total รวม INVALID+ERROR · ok_rate ไม่นับ INVALID/ERROR · NA · data-alert red เมื่อ <75.0 · CSV header ตรง date,unit,total,ok,warn,alert,invalid,error,ok_rate) · `grep -rhoE 'data-testid=\"[a-z-]+\"' web/app web/components | sort -u | wc -l` = 20 ค่าครบตาม DESIGN §4 ส่วนที่ 4 (login 4 · submit 4 · result-row · override-open · override 4 · report 3 · telemetry 2 · build-stamp = 20) · result-row มี data-item data-unit data-urgent data-status data-original-status data-seq data-attempts data-upstream data-request-id · report-row มี data-unit data-ok-rate data-alert data-total data-n-ok data-n-warn data-n-alert data-n-invalid data-n-error · upstream-row มี data-upstream data-state data-count · RBAC: staff2 GET /api/results ไม่มี U1 · admin1 POST override = 403 · staff1 GET /telemetry = 403 หรือ redirect /login (V1 V12 V13 V14 V15). งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B08",
+   "depends_on": [],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "yolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B08 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: AI เทรน: เตรียมข้อมูลแถว 1,000–8,999 / 9,000–9,999 · labels.json + prompt.md · LoRA Qwen3-VL-2B ≤60 นาที · logger ทุก step · วัด validation. ไฟล์หลักของบล็อก: ai/train/train_lora.py (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `python3 -m pytest -q ai/common ai/train` ผ่าน (ไม่ต้องใช้ GPU/เครือข่าย): SEED=3656741202 · order() ตามสูตร sha256(f'{NONCE}:{id}') · ตัวอย่างมือ acc_category 75.0 · acc_gender 75.0 · acc_colour 50.0 · acc_mean 66.7 (ไฟล์โจทย์ §6) · answer null นับผิดทุกช่อง · conf_from_logprobs ตรงกับตัวอย่าง DESIGN §2.3 (96) และ ตัวแปลงของ B06 ในกรณีเดียวกัน · status() R1–R4/G7 ตรงกับตาราง TC-R1..R4 ทั้ง 22 ข้อของโจทย์ · prepare_data เลือกแถว 1000–8999 (8000) และ 9000–9999 (1000) พอดี ไม่ซ้อนกัน (ทดสอบกับ dataset จำลอง) · labels.json และ prompt.md สร้างแล้ว prompt เดียวกันถูกใช้โดย build_messages() ที่ train/eval/loadgen เรียก · TrainLogger เขียน train-log.csv หัว tag,ts_utc,step,epoch,train_loss,lr,gpu_mem_mb 1 แถวต่อ optimizer step และ val-log.csv หัว tag,ts_utc,epoch,step,val_loss,val_metric 1 แถวต่อ epoch ทุกแถว tag=hw-75b-7fhuqx · ตัวคุมเวลาหยุดก่อนเกิน 60 นาที · train-config.json (seed 3656741202 · method lora · base_model Qwen/Qwen3-VL-2B-Instruct · lora_rank · epochs · batch_size · learning_rate · image_size · gpus) · model-card.json (files adapter.tar.gz name/sha256/bytes) (M1 M2 M3 · K2 K5 K6). งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B09",
+   "depends_on": [],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B09 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: GPU Serving: vLLM 2 replica (8001/8002 · --enable-lora · baseline = ชื่อโมเดลฐาน) · nginx c1/c2/c3 · cluster.sh. ไฟล์หลักของบล็อก: ai/serve/cluster.sh (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `python3 -m pytest -q ai/serve/test_conf.py` ผ่าน: nginx.conf (c3) มี least_conn · upstream 127.0.0.1:8001 และ 127.0.0.1:8002 เท่านั้น (2 บรรทัด server) · max_fails=1 · proxy_buffering off · proxy_next_upstream error timeout non_idempotent · log_format hw ...|hw-75b-7fhuqx · access_log /root/hw/results/serving/nginx_access.log hw · error_log /root/hw/results/serving/nginx_error.log warn · add_header X-Request-Id/X-Upstream always · client_max_body_size 32m · include ไฟล์ key ที่ไม่ commit (ไม่มี API key จริง) · nginx_c1.conf/nginx_c2.conf เหมือนกันแต่มีเฉพาะ 127.0.0.1:8001 · `bash -n ai/serve/cluster.sh` ผ่าน · cluster.sh start c1 ใช้ --max-num-seqs 1 · c2/c3 ใช้ --max-num-seqs ≥2 (ค่าเริ่ม 256) · ทุกแบบ --enable-lora และ --max-lora-rank ≥ lora_rank · c3 เปิด 8001 บน CUDA_VISIBLE_DEVICES=0 และ 8002 บน CUDA_VISIBLE_DEVICES=1 · stop-gpu1 ฆ่าเฉพาะพอร์ต 8002 (C1 C3 · K7 K8). งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B10",
+   "depends_on": [
+    "B08",
+    "B09"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B10 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: Benchmark: eval_hidden (ORDER · พร้อมกัน 4 · 200 ภาพ) · loadgen streaming c1/c2/c3 · failover 90 วินาที · summarize ตามนิยาม hw_checker. ไฟล์หลักของบล็อก: ai/loadgen/loadgen.py (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `python3 -m pytest -q ai/loadgen ai/eval/test_eval_hidden.py` ผ่าน: summarize คำนวณ ttft_ms=t_first−t_start และ speed_tps=(completion_tokens−1)/max(t_end−t_first,0.001) เป็นวินาที · nearest-rank p(q)=xs[ceil(q·len)−1] (20 ค่า → p95 = ลำดับที่ 19 · p5 = ลำดับที่ 1) · นับเฉพาะคำขอที่ t_start ∈ [level_start+10s, level_start+70s) (ขอบล่างนับ ขอบบนไม่นับ) · error = HTTP≠200 · timeout · เชื่อมต่อไม่ได้ · สตรีมขาดก่อน [DONE] (stream_broken) · completion_tokens<2 · ขั้นผ่านเมื่อ ttft_p95≤2000 และ speed_p5≥15.0 และ error<1% · capacity = N สูงสุดของ run 1 ที่ผ่าน (ไม่มี → 0) · tokens_per_s = Σcompletion_tokens ของคำขอที่นับและสำเร็จ ÷ 60 · levels 1,2,4,8,16,32,64,128,256,512 · หยุดเมื่อไม่ผ่าน 2 ขั้นติด · failover นับ error และ stream_broken ตาม t_start ช่วง [0,30) [30,40) [40,90) และคำขอที่เริ่มก่อน 30 แต่จบหลังเวลาหยุดนับเป็น [30,40) · ทุกแถว loadgen_raw.jsonl มี tag config n run user item_id level_start t_start t_first t_end status error request_id x_upstream (null เมื่อไม่มี header) completion_tokens stream_broken · item_id ของผู้ใช้ u ครั้ง j = ORDER[(u+j)%len] · t_first = chunk แรกที่ content ไม่ว่าง · eval_hidden เขียน 1 บรรทัดต่อ id ครบ manifest ไม่ซ้ำ (200 รายการ) answer คำนวณซ้ำจาก raw.text+raw.logprobs ได้ · e2e กับ fake vLLM (2 ขั้น) แล้ว summary.json ตรงกับคำนวณซ้ำ (C2 C3 C4 · K7 K9 K10 K11). งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B11",
+   "depends_on": [
+    "B08"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B11 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: Live Training Dashboard 1280×720 4 ช่อง + จับภาพทุก 20 วินาที (timelapse) + ส่งขึ้นเครื่องเช่า. ไฟล์หลักของบล็อก: dashboard/index.html (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: `python3 -m pytest -q dashboard` ผ่าน: remote_agent.py คืน /gpu (2 GPU util % · memory MB จาก nvidia-smi หรือ fixture) · /train (แถวจาก train-log.csv/val-log.csv รวม val_metric = acc_mean) · /eval (ตอบแล้ว/ทั้งหมด · errors · นับต่อ upstream 127.0.0.1:8001/8002 ของ baseline_predictions.jsonl และ predictions.jsonl) · /meta (phase จาก ~/hw/PHASE · nonce 7fhuqxvpywzk · sha สั้นของ ~/evidence) · `python3 dashboard/capture.py --once --phase train --out /tmp/frames --no-upload --url file://$PWD/dashboard/index.html?demo=1` ได้ /tmp/frames/train_0001.jpg กว้าง 1280 px JPEG quality 70 ขนาด ≤150 KB · หน้า index.html 1280×720 มี 4 ช่อง (Vast.ai Instances · nvidia-smi 2 GPU อัปเดต ≤5 วินาที · กราฟ train/val loss + val acc_mean · eval progress) และนาฬิกา UTC วินาที + nonce + commit + phase ที่มุม · vast_shot.py ฉีด CSS เบลออีเมล ยอดเงิน API key ก่อนจับทุกภาพ (M2c · K15). งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  },
+  {
+   "id": "B12",
+   "depends_on": [
+    "B05",
+    "B06",
+    "B07",
+    "B10",
+    "B11"
+   ],
+   "difficulty": 1,
+   "cwd": "/workspace/plans/shopsnap/app",
+   "timeout": 600,
+   "account": "cyolo",
+   "type": "task",
+   "board": false,
+   "prompt": "ตรวจรับบล็อก B12 ของโปรเจกต์ ShopSnap (แทร็ก B) แบบอ่านอย่างเดียว: ห้ามแก้หรือสร้างไฟล์ในโปรเจกต์ ห้ามรัน docker. ชื่อบล็อก: รวมระบบ + Smoke test V1–V17 โหมดจำลอง + ตรวจไขว้ (Codex) ก่อนส่ง. ไฟล์หลักของบล็อก: TEST.md (path สัมพัทธ์กับ cwd). เกณฑ์เสร็จของบล็อกจาก plan/blocks.json: TEST.md บันทึกคำสั่งและผลจริง: clone ใหม่ → `cp .env.example .env && docker compose up -d --build` → GET /api/health 200 {\"status\":\"ok\"} ภายใน 600 วินาที (V1) · `python3 scripts/smoke_test.py --base http://127.0.0.1:3430` exit 0 ครอบ V1–V16 ทุกข้อ (รวมภาพจริง 49×80 / 50×80 / 51×80 และ 80×49 / 80×50 สำหรับ R4 · stop mock-ai-1 แล้ว 20 รายการไม่ ERROR) · `BUG_MODE=1 docker compose up -d web` แล้ว smoke_test.py --expect-bugmode ล้มเฉพาะ R1 (conf_pct=80) R4 (S=50) G6 (P+n=200) (V17) · hw/app/logs/nginx_access.log มี upstream 2 ที่อยู่ (mock-ai-0:8001 mock-ai-1:8002 ตาม IP) และทุกบรรทัดลงท้าย |hw-75b-7fhuqx · `cd web && npx vitest run` · `pytest mock-ai ai dashboard` ผ่านทั้งหมด · ผล classify ของ ai/common/hw.py ตรงกับ web/lib/rules.ts ทุกกรณีของ TC-R1..R4/PRI และ conf_from_logprobs ตรงกับ parseAnswer ของเว็บ · `git grep -nE 'github_pat_|sk-[A-Za-z0-9]{20}|hf_[A-Za-z0-9]{20}'` ไม่พบ และไม่มีไฟล์ .env ใน app/. งาน: (1) ยืนยันว่าไฟล์หลักมีอยู่จริง (2) อ่านโค้ดคร่าว ๆ แล้วเทียบกับเกณฑ์เสร็จ ระบุข้อที่ตรงและข้อที่ไม่เห็นหลักฐาน (3) ถ้าเกณฑ์ระบุคำสั่งตรวจที่รันได้เร็วโดยไม่ใช้ docker/GPU (เช่น vitest, py_compile) ให้รัน และรายงานผลจริง. สรุปเป็นภาษาไทยไม่เกิน 10 บรรทัด ขึ้นต้นด้วย PASS/PARTIAL/FAIL แล้วเหตุผล. ห้ามเดา: ถ้าตรวจไม่ได้ให้เขียนว่าตรวจไม่ได้."
+  }
+ ]
+}
