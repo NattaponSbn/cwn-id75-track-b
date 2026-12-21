@@ -3,15 +3,15 @@
 > ฉบับส่งมอบ ณ 21 ธ.ค. 2026 · ผลทั้งหมดในไฟล์นี้อ้างจากหลักฐานในรีโปนี้ (`hw/test/TEST-REPORT.md` · `hw/evidence/gif/results.jsonl`) · ส่วนที่ต้องใช้ GPU เช่า **ยังไม่ได้ทำ** จึงเขียนว่า "รอ" ไม่ประมาณตัวเลข
 
 ## 1. สรุปผู้บริหาร
-ระบบ ShopSnap (เว็บ Next.js + PostgreSQL Outbox + Dispatcher + NGINX + AI) ทำงานครบในโหมดจำลอง (`AI_MODE=mock`): ชุดทดสอบ E2E ของตัวเอง **141 ข้อ ผ่าน 137 · ล้ม 0 · BLOCKED 4** และโหมดฝังบั๊ก (`BUG_MODE=1`) ถูกจับได้ 3 จาก 3 (R1 · R4 · G6) โดยไม่มีผลบวกเท็จ. ส่วน AI จริง (เทรน · serving บน GPU 2 ใบ · วัด SLO · failover) **ยังไม่ได้รันบนเครื่องเช่า** จึงยังไม่มีผลคุณภาพ/ความจุ.
+ระบบ ShopSnap (เว็บ Next.js + PostgreSQL Outbox + Dispatcher + NGINX + AI) ทำงานครบในโหมดจำลอง (`AI_MODE=mock`): ชุดทดสอบ E2E ของตัวเอง **141 ข้อ ผ่าน 139 · ล้ม 0 · BLOCKED 2** และโหมดฝังบั๊ก (`BUG_MODE=1`) ถูกจับได้ 3 จาก 3 (R1 · R4 · G6) โดยไม่มีผลบวกเท็จ. ส่วน AI จริง (เทรน · serving บน GPU 2 ใบ · วัด SLO · failover) **ยังไม่ได้รันบนเครื่องเช่า** จึงยังไม่มีผลคุณภาพ/ความจุ.
 
 **ข้อสรุป: เว็บและกติกาธุรกิจพร้อมส่งมอบ · ระบบทั้งชุดยังไม่ปิดงาน** จนกว่าจะมีผลจากวัน GPU และรัน TC ที่ผูกกับเวลาซ้ำ (หัวข้อ 6).
 
 ## 2. หลักฐานที่มีแล้ว (โหมดจำลอง)
 | หลักฐาน | ผล | ที่อยู่ |
 |---|---|---|
-| E2E ชุดสุดท้าย (BUG_MODE=0) | 135 passed · 6 skipped · 0 failed (500 วินาที) + TC-BUG-1 (BUG_MODE=1) + TC-TAPI-2 (รันแยก ผ่าน) | `test/evidence/runs/` |
-| รวมทุก TC | 141 TC: PASS 137 · FAIL 0 · BLOCKED 4 | `test/TEST-REPORT.md` · `evidence/gif/results.jsonl` |
+| E2E ชุดสุดท้าย (BUG_MODE=0) | 135 passed · 6 skipped · 0 failed (500 วินาที) + TC-BUG-1 (BUG_MODE=1) + TC-TAPI-2 (รันแยก ผ่าน) + TC-RPT-13/14 รันซ้ำ 22 ธ.ค. 00:11 น. (เวลาไทย) ผ่านทั้งคู่ | `test/evidence/runs/` |
+| รวมทุก TC | 141 TC: PASS 139 · FAIL 0 · BLOCKED 2 | `test/TEST-REPORT.md` · `evidence/gif/results.jsonl` |
 | GIF ต่อ TC | 141 ไฟล์ (57.4 MB) | `evidence/gif/` |
 | Unit / smoke | vitest 54/54 · tsc ผ่าน · pytest ai 30/30 · mock-ai 27/27 · smoke 198 PASS / 0 FAIL · parity 23/23 | `app/TEST.md` |
 | ล่าบั๊ก D5 | จับ R1 · R4 · G6 ครบ (3/3) · TC-BUG-2 ผ่าน ผลบวกเท็จ 0 | `test/BUG-HUNT.md` |
@@ -37,9 +37,9 @@
 | US-12 ลำดับความรุนแรงเมื่อชนกัน (Must) | Must | BR-G7 · FR-11 | 31 | 31 | 0 | 0 | ✔ ผ่านทั้งหมด | ANS-1, MOCK-1, PRI-1, PRI-2, PRI-3, PRI-4, PRI-5, PRI-6, R1-1, R1-2, R1-3, R1-4, R1-5, R1-6, R1-7, R1-8, R2-1, R2-2, R2-3, R2-4, R2-5, R2-6, R2-7, R3-1, R3-2, R3-3, R3-4, R4-1, R4-2, R4-3, RULE-1 |
 | US-13 แก้สถานะพร้อมเหตุผล (Must) | Must | BR-G12 · BR-G8 · FR-02 · FR-14 | 25 | 25 | 0 | 0 | ✔ ผ่านทั้งหมด | AUTH-3, G12-1, G12-10, G12-2, G12-3, G12-4, G12-5, G12-6, G12-7, G12-8, G12-9, G6-10, G8-1, G8-2, G8-3, G8-4, G8-5, G8-6, G8-7, G8-8, G8-9, HIS-1, RPT-10, RPT-11, RPT-9 |
 | US-14 ประวัติการแก้ผล (Must) | Must | BR-G8 · FR-13 · FR-15 | 18 | 18 | 0 | 0 | ✔ ผ่านทั้งหมด | G12-1, G12-10, G12-2, G12-7, G8-1, G8-2, G8-3, G8-4, G8-5, G8-6, G8-7, G8-8, G8-9, HIS-1, LOG-1, RES-1, RES-2, RES-3 |
-| US-15 รายงานรายวันต่อร้าน (Must) | Must | BR-G9 · FR-16 | 17 | 15 | 0 | 2 | ✔ ผ่าน (มี BLOCKED) | CSV-2, CSV-3, RPT-1, RPT-10, RPT-11, RPT-12, RPT-13, RPT-14, RPT-15, RPT-2, RPT-3, RPT-4, RPT-5, RPT-6, RPT-7, RPT-8, RPT-9 |
-| US-16 อัตราปกติและสีแดง (Must) | Must | BR-G10 · BR-G9 · FR-16 | 17 | 15 | 0 | 2 | ✔ ผ่าน (มี BLOCKED) | CSV-2, CSV-3, RPT-1, RPT-10, RPT-11, RPT-12, RPT-13, RPT-14, RPT-15, RPT-2, RPT-3, RPT-4, RPT-5, RPT-6, RPT-7, RPT-8, RPT-9 |
-| US-17 ส่งออก CSV (Should) | Should | BR-G11 · FR-17 | 4 | 3 | 0 | 1 | ✔ ผ่าน (มี BLOCKED) | CSV-1, CSV-2, CSV-3, RPT-14 |
+| US-15 รายงานรายวันต่อร้าน (Must) | Must | BR-G9 · FR-16 | 17 | 17 | 0 | 0 | ✔ ผ่านทั้งหมด | CSV-2, CSV-3, RPT-1, RPT-10, RPT-11, RPT-12, RPT-13, RPT-14, RPT-15, RPT-2, RPT-3, RPT-4, RPT-5, RPT-6, RPT-7, RPT-8, RPT-9 |
+| US-16 อัตราปกติและสีแดง (Must) | Must | BR-G10 · BR-G9 · FR-16 | 17 | 17 | 0 | 0 | ✔ ผ่านทั้งหมด | CSV-2, CSV-3, RPT-1, RPT-10, RPT-11, RPT-12, RPT-13, RPT-14, RPT-15, RPT-2, RPT-3, RPT-4, RPT-5, RPT-6, RPT-7, RPT-8, RPT-9 |
+| US-17 ส่งออก CSV (Should) | Should | BR-G11 · FR-17 | 4 | 4 | 0 | 0 | ✔ ผ่านทั้งหมด | CSV-1, CSV-2, CSV-3, RPT-14 |
 | US-18 ผู้ตรวจทานเห็นทุกร้าน (Must) | Must | BR-G12 · FR-02 · FR-13 | 19 | 19 | 0 | 0 | ✔ ผ่านทั้งหมด | AUTH-3, G12-1, G12-10, G12-2, G12-3, G12-4, G12-5, G12-6, G12-7, G12-8, G12-9, G6-10, G8-6, G8-7, LOG-1, RES-1, RES-2, RES-3, RPT-11 |
 | US-19 หน้าสถานะระบบ (Must) | Must | BR-G12 · FR-02 · FR-18 | 20 | 20 | 0 | 0 | ✔ ผ่านทั้งหมด | AUTH-3, FO-1, G12-1, G12-10, G12-2, G12-3, G12-4, G12-5, G12-6, G12-7, G12-8, G12-9, G6-10, G6-11, G8-6, G8-7, LB-1, RPT-11, TEL-1, TEL-2 |
 | US-20 ลองซ้ำ 3 ครั้ง (Must) | Must | BR-G5 · FR-09 · FR-21 | 12 | 12 | 0 | 0 | ✔ ผ่านทั้งหมด | ANS-1, BUG-1, FO-1, G5-1, G5-2, G5-3, G5-4, G5-5, MOCK-1, MOCK-2, MOCK-3, MOCK-4 |
@@ -73,14 +73,13 @@
 | ความจุ c1 / c2 / c3 · Failover 90 วินาที | ตามนิยาม hw_checker | รอ |
 
 ## 6. สิ่งที่ยังไม่ผ่านหรือยังไม่ได้ทำ
-- **TC-RPT-13 / TC-RPT-14** ต้องรันช่วง 00:10–06:50 น. (เวลาไทย) — คำสั่งใน `test/RUN.md`
 - **TC-QUAL-2** รอ `hw/results/train/` · **TC-SRV-1 (ข)** รอ `hw/results/serving/loadgen_raw.jsonl` จากวัน GPU
 - การเทรน LoRA · vLLM 2 replica · วัด SLO · failover บน GPU จริง · ประกอบ `results/` · หลักฐาน `evidence-live`
 - ไฟล์ release: `adapter.tar.gz` · tag `hw-final`
 - ชุด Playwright ของผู้สอนยังไม่ได้ลองกับระบบนี้
 
 ## 7. ข้อสรุปตาม Exit Criteria และการตัดสินใจส่งมอบ
-- **Exit Criteria ของชุดทดสอบ** (`test/TEST-REPORT.md` หัวข้อ 2): ผ่านตามตัวเลขทุกข้อ ยกเว้นข้อที่ยังค้างตามหัวข้อ 6 (ข้อ 7 BLOCKED 4 · ข้อ 9 FR-24 · ข้อ 11 ความนิ่ง (ผ่านครบติดกัน 2 รอบ ไม่ถึง 3)).
+- **Exit Criteria ของชุดทดสอบ** (`test/TEST-REPORT.md` หัวข้อ 2): ผ่านตามตัวเลขทุกข้อ ยกเว้นข้อที่ยังค้างตามหัวข้อ 6 (ข้อ 7 BLOCKED 2 (เหตุ GPU) · ข้อ 9 FR-24 · ข้อ 11 ความนิ่ง (ผ่านครบติดกัน 2 รอบ ไม่ถึง 3)).
 - **ส่งมอบเว็บ + กติกาธุรกิจ + ระบบโหมดจำลอง:** ✔ ส่งได้ (ไม่มีข้อบกพร่องเปิดค้าง · ล่าบั๊ก 3/3)
 - **ส่งมอบระบบทั้งชุดรวม AI/GPU:** ✘ **ยังไม่ปิดงาน** — ต้องมีผลเทรน · คุณภาพ · SLO · failover จากเครื่องเช่า และไฟล์ release (adapter.tar.gz) ก่อน; ฉบับนี้จะถูกแก้เป็นฉบับสุดท้ายหลังจบการเช่าเครื่อง
 - **ข้อจำกัดที่เปิดเผย:** ชุดทดสอบเขียนโดยผู้เขียนระบบเอง (ล่าบั๊กไม่ blind เต็มที่) · ยังไม่ได้ลองกับชุด Playwright ของผู้สอน · ยังไม่ได้รัน clone สดจาก GitHub ครบวงจร · `hw_final_commit` ใน `submission.json` ยังว่าง (รอยืนยันวิธีกรอกกับผู้สอน)
