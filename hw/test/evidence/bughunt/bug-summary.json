@@ -1,0 +1,155 @@
+{
+ "ts": "2026-12-21T15:14:56+00:00",
+ "base_url": "http://localhost:3430",
+ "bug_mode": 1,
+ "baseline": null,
+ "groups": {
+  "G3": {
+   "PASS": [
+    "TC-G3-1",
+    "TC-G3-2",
+    "TC-G3-3",
+    "TC-G3-4"
+   ],
+   "FAIL": [],
+   "BLOCKED": []
+  },
+  "G4": {
+   "PASS": [
+    "TC-G4-1",
+    "TC-G4-2",
+    "TC-G4-3",
+    "TC-G4-4",
+    "TC-G4-5"
+   ],
+   "FAIL": [],
+   "BLOCKED": []
+  },
+  "G5": {
+   "PASS": [
+    "TC-G5-1",
+    "TC-G5-2",
+    "TC-G5-3",
+    "TC-G5-4",
+    "TC-G5-5"
+   ],
+   "FAIL": [],
+   "BLOCKED": []
+  },
+  "G6": {
+   "PASS": [
+    "TC-G6-1",
+    "TC-G6-3",
+    "TC-G6-5",
+    "TC-G6-6"
+   ],
+   "FAIL": [
+    "TC-G6-10",
+    "TC-G6-11",
+    "TC-G6-2",
+    "TC-G6-4",
+    "TC-G6-7",
+    "TC-G6-8",
+    "TC-G6-9"
+   ],
+   "BLOCKED": []
+  },
+  "G7": {
+   "PASS": [
+    "TC-PRI-1",
+    "TC-PRI-2",
+    "TC-PRI-3",
+    "TC-PRI-4",
+    "TC-PRI-5",
+    "TC-PRI-6"
+   ],
+   "FAIL": [],
+   "BLOCKED": []
+  },
+  "R1": {
+   "PASS": [
+    "TC-R1-1",
+    "TC-R1-2",
+    "TC-R1-3",
+    "TC-R1-4",
+    "TC-R1-6",
+    "TC-R1-7",
+    "TC-R1-8"
+   ],
+   "FAIL": [
+    "TC-R1-5"
+   ],
+   "BLOCKED": []
+  },
+  "R2": {
+   "PASS": [
+    "TC-R2-1",
+    "TC-R2-2",
+    "TC-R2-3",
+    "TC-R2-4",
+    "TC-R2-5",
+    "TC-R2-6",
+    "TC-R2-7"
+   ],
+   "FAIL": [],
+   "BLOCKED": []
+  },
+  "R3": {
+   "PASS": [
+    "TC-R3-1",
+    "TC-R3-2",
+    "TC-R3-3",
+    "TC-R3-4"
+   ],
+   "FAIL": [],
+   "BLOCKED": []
+  },
+  "R4": {
+   "PASS": [
+    "TC-R4-1",
+    "TC-R4-3",
+    "TC-R4-4",
+    "TC-R4-6",
+    "TC-R4-7"
+   ],
+   "FAIL": [
+    "TC-R4-2",
+    "TC-R4-5"
+   ],
+   "BLOCKED": []
+  }
+ },
+ "caught_rules": [
+  "R1",
+  "R4",
+  "G6"
+ ],
+ "caught_g7": false,
+ "failed_tcs": [
+  "TC-G6-10",
+  "TC-G6-11",
+  "TC-G6-2",
+  "TC-G6-4",
+  "TC-G6-7",
+  "TC-G6-8",
+  "TC-G6-9",
+  "TC-R1-5",
+  "TC-R4-2",
+  "TC-R4-5"
+ ],
+ "new_failed_tcs": [
+  "TC-G6-10",
+  "TC-G6-11",
+  "TC-G6-2",
+  "TC-G6-4",
+  "TC-G6-7",
+  "TC-G6-8",
+  "TC-G6-9",
+  "TC-R1-5",
+  "TC-R4-2",
+  "TC-R4-5"
+ ],
+ "failed_in_baseline_too": [],
+ "blocked_tcs": [],
+ "not_run_groups": []
+}

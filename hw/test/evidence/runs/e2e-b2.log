@@ -1,0 +1,13 @@
+.......F..................s............................................. [ 51%]
+.......F.................ssss......................................      [100%]
+=================================== FAILURES ===================================
+E   AssertionError: admin1 ไม่ถูกปฏิเสธตามนิยาม: ['/results: HTTP 200 ที่ /results · องค์ประกอบข้อมูลที่เห็น ไม่มี']
+    assert not ['/results: HTTP 200 ที่ /results · องค์ประกอบข้อมูลที่เห็น ไม่มี']
+<repo>/hw/test/e2e/test_access.py:582: AssertionError: admin1 ไม่ถูกปฏิเสธตามนิยาม: ['/results: HTTP 200 ที่ /results · องค์ประกอบข้อมูลที่เห็น ไม่มี']
+E   AssertionError: (รอง) upstream-row 192.168.166.3:8201 data-state = down (ได้ [{'upstream': '192.168.166.3:8201', 'state': 'up', 'count': '2'}, {'upstream': '192.168.166.4:8101', 'state': 'up', 'count': '20'}])
+    assert not ["(รอง) upstream-row 192.168.166.3:8201 data-state = down (ได้ [{'upstream': '192.168.166.3:8201', 'state': 'up', 'count': '2'}, {'upstream': '192.168.166.4:8101', 'state': 'up', 'count': '20'}])"]
+<repo>/hw/test/e2e/test_queue.py:152: AssertionError: (รอง) upstream-row 192.168.166.3:8201 data-state = down (ได้ [{'upstream': '192.168.166.3:8201', 'state': 'up', 'count': '2'}, {'upstream': '192.168.166.4:8101', 'state': 'up', 'count': '20'}])
+=========================== short test summary info ============================
+FAILED test_access.py::test_g12_3_admin_denied_pages - AssertionError: admin1...
+FAILED test_queue.py::test_fo_1_failover_when_mock_ai_1_stopped_v16 - Asserti...
+2 failed, 132 passed, 5 skipped, 2 deselected in 537.50s (0:08:57)

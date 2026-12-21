@@ -1,0 +1,758 @@
+[
+ {
+  "charter": "CH-1",
+  "probe": "batch-0",
+  "expected": "รับถ้า 1–30 · ปฏิเสธถ้า 0/31",
+  "found": "HTTP 422 {\"error\":\"จำนวนไฟล์ต้องอยู่ระหว่าง 1–30\",\"code\":\"G1\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "batch-1",
+  "expected": "รับถ้า 1–30 · ปฏิเสธถ้า 0/31",
+  "found": "HTTP 201 {\"batchId\":\"1c4883c9-4db0-42af-8e8e-64f492b0766b\",\"count\":1,\"urgent\":false}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "batch-29",
+  "expected": "รับถ้า 1–30 · ปฏิเสธถ้า 0/31",
+  "found": "HTTP 201 {\"batchId\":\"daf3bc31-b5f6-4f96-b90a-b23caf8d98d2\",\"count\":29,\"urgent\":false}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "batch-30",
+  "expected": "รับถ้า 1–30 · ปฏิเสธถ้า 0/31",
+  "found": "HTTP 201 {\"batchId\":\"5f10a147-4add-4c3e-a043-00c3d3e036f5\",\"count\":30,\"urgent\":false}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "batch-31",
+  "expected": "รับถ้า 1–30 · ปฏิเสธถ้า 0/31",
+  "found": "HTTP 422 {\"error\":\"จำนวนไฟล์ต้องอยู่ระหว่าง 1–30\",\"code\":\"G1\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "ext.JPG",
+  "expected": "jpg/jpeg/png รับ · gif/webp ปฏิเสธ (.JPG ไม่ระบุ)",
+  "found": "HTTP 201 {\"batchId\":\"4148e77a-4c49-4685-9942-906182021c6c\",\"count\":1,\"urgent\":false}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "ext.jpeg",
+  "expected": "jpg/jpeg/png รับ · gif/webp ปฏิเสธ (.JPG ไม่ระบุ)",
+  "found": "HTTP 201 {\"batchId\":\"173782f7-82f0-4c9c-97c6-7bf8f75c18d4\",\"count\":1,\"urgent\":false}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "ext.PNG",
+  "expected": "jpg/jpeg/png รับ · gif/webp ปฏิเสธ (.JPG ไม่ระบุ)",
+  "found": "HTTP 201 {\"batchId\":\"816080b3-452b-475a-978d-66dcc05f9f6a\",\"count\":1,\"urgent\":false}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "ext.gif",
+  "expected": "jpg/jpeg/png รับ · gif/webp ปฏิเสธ (.JPG ไม่ระบุ)",
+  "found": "HTTP 422 {\"error\":\"ไฟล์ kA_f90_d100_x.gif ต้องเป็น .jpg .jpeg หรือ .png\",\"code\":\"G2\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "ext.webp",
+  "expected": "jpg/jpeg/png รับ · gif/webp ปฏิเสธ (.JPG ไม่ระบุ)",
+  "found": "HTTP 422 {\"error\":\"ไฟล์ kA_f90_d100_x.webp ต้องเป็น .jpg .jpeg หรือ .png\",\"code\":\"G2\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "pdf",
+  "expected": "ปฏิเสธ",
+  "found": "HTTP 422 {\"error\":\"ไฟล์ doc.pdf ต้องเป็น .jpg .jpeg หรือ .png\",\"code\":\"G2\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "fake-jpg-hello",
+  "expected": "ปฏิเสธ (magic bytes)",
+  "found": "HTTP 422 {\"error\":\"ไฟล์ fake.jpg อ่านขนาดภาพไม่ได้ (ไม่ใช่ไฟล์ JPG/PNG ที่ถูกต้อง)\",\"code",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "empty-0-byte",
+  "expected": "ปฏิเสธ",
+  "found": "HTTP 422 {\"error\":\"ไฟล์ empty.png อ่านขนาดภาพไม่ได้ (ไม่ใช่ไฟล์ JPG/PNG ที่ถูกต้อง)\",\"cod",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "png-content-named-jpg",
+  "expected": "ไม่ระบุ (เอกสารไม่ระบุ)",
+  "found": "HTTP 201 {\"batchId\":\"2ae6b039-ff32-4e80-a7cc-d886f47019ce\",\"count\":1,\"urgent\":false}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "size-5242879",
+  "expected": "รับ ≤5,242,880 · ปฏิเสธ 5,242,881",
+  "found": "HTTP 201 {\"batchId\":\"2dcb2459-93af-4547-84cd-87fba7ecdd0b\",\"count\":1,\"urgent\":f",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "size-5242880",
+  "expected": "รับ ≤5,242,880 · ปฏิเสธ 5,242,881",
+  "found": "HTTP 201 {\"batchId\":\"02744211-5356-407b-b9c8-d6ec4bf67bc4\",\"count\":1,\"urgent\":f",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "size-5242881",
+  "expected": "รับ ≤5,242,880 · ปฏิเสธ 5,242,881",
+  "found": "HTTP 422 {\"error\":\"ไฟล์ kA_f90_d100_sz5242881.png ใหญ่เกิน 5242880 ไบต์\",\"code\"",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "atomic",
+  "expected": "ปฏิเสธทั้งชุด · 0 แถวใหม่",
+  "found": "HTTP 422 · rows=0",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "urgent-5",
+  "expected": "5 รับ · 6 ปฏิเสธ",
+  "found": "HTTP 201 {\"batchId\":\"09d01c17-f327-4e79-b536-9954d5d13b01\",\"count\":5,",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "urgent-6",
+  "expected": "5 รับ · 6 ปฏิเสธ",
+  "found": "HTTP 422 {\"error\":\"ชุดด่วนมีได้ไม่เกิน 5 รูป\",\"code\":\"G3\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "submit-no-login",
+  "expected": "401",
+  "found": "HTTP 401",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "thai-filename",
+  "expected": "รับและไม่พัง (ไม่ระบุ)",
+  "found": "HTTP 201",
+  "note": "status=OK"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w49h80.png",
+  "expected": "INVALID",
+  "found": "INVALID",
+  "note": "{\"imageShortSide\": 49, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w50h4000.png",
+  "expected": "OK",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 50, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w4000h50.jpg",
+  "expected": "OK",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 50, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w1h1.png",
+  "expected": "INVALID",
+  "found": "INVALID",
+  "note": "{\"imageShortSide\": 1, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w49h49.png",
+  "expected": "INVALID",
+  "found": "INVALID",
+  "note": "{\"imageShortSide\": 49, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kP_f40_d19_w49h80.jpg",
+  "expected": "INVALID",
+  "found": "INVALID",
+  "note": "{\"imageShortSide\": 49, \"category\": \"Personal Care\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 40, \"descLen\": 19}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f40_d100_w49h80.jpg",
+  "expected": "INVALID",
+  "found": "INVALID",
+  "note": "{\"imageShortSide\": 49, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 40, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w80h49.jpg",
+  "expected": "INVALID",
+  "found": "INVALID",
+  "note": "{\"imageShortSide\": 49, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w50h80.jpg",
+  "expected": "OK",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 50, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_w49h80.jpg",
+  "expected": "INVALID",
+  "found": "INVALID",
+  "note": "{\"imageShortSide\": 49, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d100_note.jpg",
+  "expected": "OK",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d1000.jpg",
+  "expected": "ตามกติกา/ค่าตั้งต้น",
+  "found": "WARN",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 1000}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-shirt.jpg",
+  "expected": "OK",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-KA_F90_D100.jpg",
+  "expected": "ตามกติกา/ค่าตั้งต้น",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f0_d0.jpg",
+  "expected": "ตามกติกา/ค่าตั้งต้น",
+  "found": "ALERT",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 0, \"descLen\": 0}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f100_d100.jpg",
+  "expected": "ตามกติกา/ค่าตั้งต้น",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 100, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f101_d100.jpg",
+  "expected": "ตามกติกา/ค่าตั้งต้น",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kZ_f90_d100.jpg",
+  "expected": "ตามกติกา/ค่าตั้งต้น",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kP_f40_d100.jpg",
+  "expected": "ALERT",
+  "found": "ALERT",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Personal Care\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 40, \"descLen\": 100"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kP_f90_d100.jpg",
+  "expected": "WARN",
+  "found": "WARN",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Personal Care\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 100"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d201.jpg",
+  "expected": "WARN",
+  "found": "WARN",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 201}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f90_d19.jpg",
+  "expected": "WARN",
+  "found": "WARN",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 90, \"descLen\": 19}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f80_d100.jpg",
+  "expected": "OK",
+  "found": "OK",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 80, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f50_d100.jpg",
+  "expected": "WARN",
+  "found": "WARN",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 50, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-2",
+  "probe": "mock-kA_f49_d100.jpg",
+  "expected": "ALERT",
+  "found": "ALERT",
+  "note": "{\"imageShortSide\": 60, \"category\": \"Apparel\", \"gender\": \"Unisex\", \"colour\": \"Black\", \"confPct\": 49, \"descLen\": 100}"
+ },
+ {
+  "charter": "CH-3",
+  "probe": "order-4to1",
+  "expected": "u01-u04 n01 u05-u08 n02 u09 u10 n03…",
+  "found": "u01 u02 u03 u04 n01 u05 u06 u07 u08 n02 u09 u10 n03 n04 n05 n06 n07 n08 n09 n10",
+  "note": ""
+ },
+ {
+  "charter": "CH-3",
+  "probe": "pending-10x20",
+  "expected": "200 ค้างคิว",
+  "found": "200 rows",
+  "note": ""
+ },
+ {
+  "charter": "CH-3",
+  "probe": "cap-201-other-unit",
+  "expected": "429 (P รวมทั้งระบบ ไม่แยกหน่วย) · Retry-After 60",
+  "found": "HTTP 429 retry-after=60",
+  "note": ""
+ },
+ {
+  "charter": "CH-3",
+  "probe": "cap-208",
+  "expected": "429 · 60",
+  "found": "HTTP 429 retry-after=60",
+  "note": ""
+ },
+ {
+  "charter": "CH-3",
+  "probe": "cap-209",
+  "expected": "429 · 120",
+  "found": "HTTP 429 retry-after=120",
+  "note": ""
+ },
+ {
+  "charter": "CH-3",
+  "probe": "urgent-at-cap",
+  "expected": "รับ ไม่นับ P",
+  "found": "HTTP 201",
+  "note": ""
+ },
+ {
+  "charter": "CH-4",
+  "probe": "retry-poison",
+  "expected": "OK/1 · ALERT/1 · ERROR/3 · OK/3",
+  "found": "{\"kA_f90_d100_fail2_p4.jpg\": [\"OK\", 3], \"kA_f90_d100_poison_p3.jpg\": [\"ERROR\", 3], \"kA_f40_d100_p2.jpg\": [\"ALERT\", 1], \"kA_f90_d100_p1.jpg\": [\"OK\", 1]}",
+  "note": ""
+ },
+ {
+  "charter": "CH-4",
+  "probe": "override-ERROR-item",
+  "expected": "ปฏิเสธ",
+  "found": "HTTP 409 {\"error\":\"รายการสถานะ ERROR แก้ผลไม่ได้\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-4",
+  "probe": "attempts-stable",
+  "expected": "attempts ไม่เพิ่ม",
+  "found": "[1, 1, 3, 3]",
+  "note": ""
+ },
+ {
+  "charter": "CH-4",
+  "probe": "resubmit-poison",
+  "expected": "รับเป็นรายการใหม่ · ERROR อีกครั้ง",
+  "found": "HTTP 201 · rows=5 · ERROR=2",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reason-9 ตัว",
+  "expected": "≥10 code point หลัง trim รับ",
+  "found": "HTTP 422 {\"error\":\"เหตุผลต้องยาวอย่างน้อย 10 ตัวอักษร\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reason-10 ตัว",
+  "expected": "≥10 code point หลัง trim รับ",
+  "found": "HTTP 200 {\"ok\":true,\"itemId\":\"ac49a233-e074-40a3-b377-df8421fe311f\",\"",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reason-ไทย 9",
+  "expected": "≥10 code point หลัง trim รับ",
+  "found": "HTTP 422 {\"error\":\"เหตุผลต้องยาวอย่างน้อย 10 ตัวอักษร\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reason-ไทย 10",
+  "expected": "≥10 code point หลัง trim รับ",
+  "found": "HTTP 200 {\"ok\":true,\"itemId\":\"e7dd31f6-ef2b-499a-9b50-ea100a8d1d23\",\"",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reason-ช่องว่าง+9",
+  "expected": "≥10 code point หลัง trim รับ",
+  "found": "HTTP 422 {\"error\":\"เหตุผลต้องยาวอย่างน้อย 10 ตัวอักษร\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reason-emoji ×10",
+  "expected": "≥10 code point หลัง trim รับ",
+  "found": "HTTP 200 {\"ok\":true,\"itemId\":\"03d640b9-f4c2-4352-9765-df517ce86819\",\"",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reason-ว่าง",
+  "expected": "≥10 code point หลัง trim รับ",
+  "found": "HTTP 422 {\"error\":\"เหตุผลต้องยาวอย่างน้อย 10 ตัวอักษร\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "override-by-staff1",
+  "expected": "403",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "override-by-staff2",
+  "expected": "403",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "override-by-admin1",
+  "expected": "403",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "override-no-login",
+  "expected": "401",
+  "found": "HTTP 401",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "override-bad-status",
+  "expected": "422",
+  "found": "HTTP 422",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "override-unknown-id",
+  "expected": "4xx",
+  "found": "HTTP 400 {\"error\":\"itemId ไม่ถูกต้อง\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "two-overrides",
+  "expected": "originalStatus คงเดิม",
+  "found": "{\"id\": \"81eb4990-5d6b-4208-a4c1-e71cfe958c43\", \"filename\": \"kA_f60_d100.jpg\", \"unit\": \"U1\", \"urgent\": false, \"status\": \"ALERT\", \"originalStatus\": \"WARN\", \"seq\": \"1\", \"attempts\": 1, \"upstream\": \"192.168.166.3:8201\", \"requestId\": \"1eb9fe8d6b172a38b1127ed2bba535a5\", \"imageShortSide\": 60, \"category\": \"A",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "staff2-sees-U1",
+  "expected": "0 แถว",
+  "found": "0 rows · raw={\"rows\":[]}",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "admin-submit",
+  "expected": "403",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "staff1-GET/telemetry",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "staff1-GET/report",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "staff1-GET/submit",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 200",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "staff1-GET/results",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 200",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "admin1-GET/telemetry",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 200",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "admin1-GET/report",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "admin1-GET/submit",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "admin1-GET/results",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reviewer1-GET/telemetry",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reviewer1-GET/report",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 200",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reviewer1-GET/submit",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "reviewer1-GET/results",
+  "expected": "ตามสิทธิ์ (REQUIREMENTS)",
+  "found": "HTTP 200",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "anon-GET/results",
+  "expected": "redirect /login",
+  "found": "HTTP 307 → /login?next=%2Fresults",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "anon-GET/report",
+  "expected": "redirect /login",
+  "found": "HTTP 307 → /login?next=%2Freport",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "anon-GET/telemetry",
+  "expected": "redirect /login",
+  "found": "HTTP 307 → /login?next=%2Ftelemetry",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "anon-GET/submit",
+  "expected": "redirect /login",
+  "found": "HTTP 307 → /login?next=%2Fsubmit",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "wrong-pass",
+  "expected": "401",
+  "found": "HTTP 401",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "cookie-flags",
+  "expected": "HttpOnly",
+  "found": "cc_session=vffCF37kLfv7vb3zHT4m8A2IN7YHLhB8T2okHV-kL9w; Path=/; Expires=Tue, 22 Dec 2026 03:26:26 GMT; Max-Age=43200; HttpOnly; SameSite=lax",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-default",
+  "expected": "header ตามโจทย์",
+  "found": "date,unit,total,ok,warn,alert,invalid,error,ok_rate | 2026-12-21,U1,3,3,0,0,0,0,100.0 | 2026-12-21,U2,0,0,0,0,0,0,NA |  · content-type=text/csv; charset=utf-8 disp=attachment; filename=\"shopsnap-report-2026-12-21.csv\"",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-date=2026-12-20",
+  "expected": "ไม่พัง (ไม่ระบุ)",
+  "found": "HTTP 200 'date,unit,total,ok,warn,alert,invalid,error,ok_rate\\n2026-12-'",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-date=2026-02-30",
+  "expected": "ไม่พัง (ไม่ระบุ)",
+  "found": "HTTP 400 '{\"error\":\"วันที่ไม่ถูกต้อง\"}'",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-date=abc",
+  "expected": "ไม่พัง (ไม่ระบุ)",
+  "found": "HTTP 400 '{\"error\":\"วันที่ไม่ถูกต้อง\"}'",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-date=",
+  "expected": "ไม่พัง (ไม่ระบุ)",
+  "found": "HTTP 400 '{\"error\":\"วันที่ไม่ถูกต้อง\"}'",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-date=2099-01-01",
+  "expected": "ไม่พัง (ไม่ระบุ)",
+  "found": "HTTP 200 'date,unit,total,ok,warn,alert,invalid,error,ok_rate\\n2099-01-'",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-by-staff",
+  "expected": "403",
+  "found": "HTTP 403",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "csv-anon",
+  "expected": "401",
+  "found": "HTTP 401",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "red-line-75.0",
+  "expected": "75.0 ไม่แดง · 66.7 แดง",
+  "found": "csv=2026-12-21,U1,4,3,1,0,0,0,75.0 · หน้า: data-alert=\"red\" ไม่พบ",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "red-line-66.7",
+  "expected": "75.0 ไม่แดง · 66.7 แดง",
+  "found": "csv=2026-12-21,U1,3,2,1,0,0,0,66.7 · หน้า: data-alert=\"red\" พบ",
+  "note": ""
+ },
+ {
+  "charter": "CH-7",
+  "probe": "health",
+  "expected": "200 ok",
+  "found": "HTTP 200 {\"status\":\"ok\"}",
+  "note": ""
+ },
+ {
+  "charter": "CH-7",
+  "probe": "telemetry-ui",
+  "expected": "2 upstream (8001/8002 ในวัน GPU; mock 2 ตัวตอนนี้) · ผลรวม count=30 · build-stamp",
+  "found": "[{\"u\": \"192.168.166.3:8201\", \"s\": \"up\", \"c\": \"15\"}, {\"u\": \"192.168.166.4:8101\", \"s\": \"up\", \"c\": \"15\"}] pending=0 stamp=hw-75b-7fhuqx · mock · dev · 2026-12-21T15:26:31.938Z",
+  "note": ""
+ },
+ {
+  "charter": "CH-5",
+  "probe": "admin-ui-results",
+  "expected": "403 (UI)",
+  "found": "url=http://localhost:3430/results text='ส่งงาน ผล รายงาน สถานะระบบ\\n403 · ไม่มีสิทธิ์\\n\\nบัญชีนี้ไม่มีสิทธิ์เปิดหน้านี้\\n\\nhw'",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "report-date-ui",
+  "expected": "ช่องวันที่เปลี่ยนค่าได้",
+  "found": "fill(2026-12-19) → ค่าในช่อง 2026-12-19",
+  "note": ""
+ },
+ {
+  "charter": "CH-6",
+  "probe": "report-date-submit",
+  "expected": "URL มี date=…",
+  "found": "http://localhost:3430/report?date=2026-12-19",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "double-click-send",
+  "expected": "ไม่เกิดชุดซ้ำ (ไม่ระบุ)",
+  "found": "3 rows จากไฟล์ 3 ไฟล์ · url=http://localhost:3430/results",
+  "note": ""
+ },
+ {
+  "charter": "CH-1",
+  "probe": "send-no-file",
+  "expected": "มี submit-error",
+  "found": "จำนวนไฟล์ต้องอยู่ระหว่าง 1–30",
+  "note": ""
+ }
+]

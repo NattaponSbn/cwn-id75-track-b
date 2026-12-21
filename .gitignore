@@ -12,3 +12,6 @@ weights/
 node_modules/
 __pycache__/
 .DS_Store
+
+# runtime logs from compose
+hw/app/logs/

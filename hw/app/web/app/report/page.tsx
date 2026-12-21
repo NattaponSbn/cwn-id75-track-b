@@ -34,7 +34,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
             data-testid="report-date"
             name="date"
             type="date"
-            value={date}
+            defaultValue={date}
             className="rounded border px-3 py-2"
           />
           <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">ดูรายงาน</button>

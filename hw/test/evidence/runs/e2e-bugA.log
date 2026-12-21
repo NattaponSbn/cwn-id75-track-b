@@ -1,0 +1,58 @@
+..........................s....................................FFFFFFF.. [ 51%]
+.........................ssss....F.......................F..F....F..s    [100%]
+=================================== FAILURES ===================================
+E   AssertionError: SUBMIT-API staff2 10 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+    assert 429 == 201
+     +  where 429 = <Resp 429 '{"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}'>.status
+<repo>/hw/test/e2e/test_queue.py:266: AssertionError: SUBMIT-API staff2 10 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+E   AssertionError: HTTP 201 (ได้ '429 {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}') · telemetry-pending = 200 (ได้ 170)
+    assert not ['HTTP 201 (ได้ \'429 {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}\')', 'telemetry-pending = 200 (ได้ 170)']
+<repo>/hw/test/e2e/test_queue.py:152: AssertionError: HTTP 201 (ได้ '429 {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}') · telemetry-pending = 200 (ได้ 170)
+E   AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+    assert 429 == 201
+     +  where 429 = <Resp 429 '{"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}'>.status
+<repo>/hw/test/e2e/test_queue.py:266: AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+E   AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+    assert 429 == 201
+     +  where 429 = <Resp 429 '{"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}'>.status
+<repo>/hw/test/e2e/test_queue.py:266: AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+E   AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+    assert 429 == 201
+     +  where 429 = <Resp 429 '{"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}'>.status
+<repo>/hw/test/e2e/test_queue.py:266: AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+E   AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+    assert 429 == 201
+     +  where 429 = <Resp 429 '{"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}'>.status
+<repo>/hw/test/e2e/test_queue.py:266: AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+E   AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+    assert 429 == 201
+     +  where 429 = <Resp 429 '{"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}'>.status
+<repo>/hw/test/e2e/test_queue.py:266: AssertionError: SUBMIT-API staff1 30 รูป (urgent=False) ได้ 429: {"error":"คิวเต็ม กรุณาส่งใหม่ในอีก 60 วินาที","retryAfter":60}
+E   AssertionError: kA_f80_d100.jpg: data-status='WARN' คาด 'OK'
+    assert 'WARN' == 'OK'
+      
+      - OK
+      + WARN
+<repo>/hw/test/e2e/test_rules.py:230: AssertionError: kA_f80_d100.jpg: data-status='WARN' คาด 'OK'
+E   AssertionError: kA_f90_d100.jpg: data-status='INVALID' คาด 'OK'
+    assert 'INVALID' == 'OK'
+      
+      - OK
+      + INVALID
+<repo>/hw/test/e2e/test_rules.py:230: AssertionError: kA_f90_d100.jpg: data-status='INVALID' คาด 'OK'
+E   AssertionError: kA_f90_d100.jpg: data-status='INVALID' คาด 'OK'
+    assert 'INVALID' == 'OK'
+      
+      - OK
+      + INVALID
+<repo>/hw/test/e2e/test_rules.py:230: AssertionError: kA_f90_d100.jpg: data-status='INVALID' คาด 'OK'
+E   AssertionError: oracle/originalStatus/status ไม่ตรง 3 แถว: ['kA_f90_d100.jpg S=50 conf=90 L=100 cat=Apparel → oracle=OK orig=INVALID status=INVALID', 'kA_f90_d100.jpg S=50 conf=90 L=100 cat=Apparel → oracle=OK orig=INVALID status=INVALID', 'kA_f80_d100.jpg S=60 conf=80 L=100 cat=Apparel → oracle=OK orig=WARN status=WARN']
+    assert not ['kA_f90_d100.jpg S=50 conf=90 L=100 cat=Apparel → oracle=OK orig=INVALID status=INVALID', 'kA_f90_d100.jpg S=50 conf=...le=OK orig=INVALID status=INVALID', 'kA_f80_d100.jpg S=60 conf=80 L=100 cat=Apparel → oracle=OK orig=WARN status=WARN']
+<repo>/hw/test/e2e/test_rules.py:483: AssertionError: oracle/originalStatus/status ไม่ตรง 3 แถว: ['kA_f90_d100.jpg S=50 conf=90 L=100 cat=Apparel → oracle=OK orig=INVALID status=INVALID', 'kA_f90_d100.jpg S=50 conf=90 L=100 cat=Apparel → oracle=OK orig=INVALID status=INVALID', 'kA_f80_d100.jpg S=60 conf=80 L=100 cat=Apparel → oracle=OK orig=WARN status=WARN']
+=========================== short test summary info ============================
+SKIPPED [1] test_access.py:926: BLOCKED: TC-TAPI-2 ต้องรีสตาร์ต web ท้ายรอบ · รันด้วย SS_RUN_TAPI2=1 pytest test/e2e/test_access.py -k tapi_2
+SKIPPED [1] test_report.py:810: BLOCKED: ไม่พบโฟลเดอร์ผลเทรน <repo>/hw/test/e2e/../../app/results/train จากระยะ M (ตั้ง SS_TRAIN_DIR)
+SKIPPED [1] test_report.py:1012: BLOCKED บางส่วน: (ก) ผ่าน · (ข) ไม่มีไฟล์ <repo>/hw/test/e2e/../../app/results/serving/loadgen_raw.jsonl จากระยะ C (ตั้ง SS_SERVING_RAW)
+SKIPPED [2] test_report.py:161: BLOCKED: TC ผูกกับเวลา ต้องรันช่วง 00:10–06:50 เวลาไทย · เวลาที่อ่านได้ 2026-12-21T22:13:53+07:00 (2026-12-21T15:13:53+00:00)
+SKIPPED [1] test_rules.py:671: ยังไม่มีผล TC-BUG-1 (<repo>/hw/test/evidence/bughunt/bug-summary.json) · ต้องรันรอบ BUG_MODE=1 ก่อน
+11 failed, 124 passed, 6 skipped in 497.62s (0:08:17)

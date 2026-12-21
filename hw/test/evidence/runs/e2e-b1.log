@@ -1,0 +1,35 @@
+.......FF..s.F..FFssFFFFF.s...................ss..........s............. [ 51%]
+ssss...s............s...sssss.....................................s      [100%]
+=================================== FAILURES ===================================
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:248: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:248: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:248: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:263: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:263: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:263: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:263: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:263: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:263: NameError: name 'snap' is not defined
+E   NameError: name 'snap' is not defined
+<repo>/hw/test/e2e/test_access.py:279: NameError: name 'snap' is not defined
+=========================== short test summary info ============================
+FAILED test_access.py::test_g12_3_admin_denied_pages - NameError: name 'snap'...
+FAILED test_access.py::test_g12_4_staff_denied_telemetry_report - NameError: ...
+FAILED test_access.py::test_g12_9_reviewer_is_not_submitter - NameError: name...
+FAILED test_access.py::test_g8_1_reason_9_rejected - NameError: name 'snap' i...
+FAILED test_access.py::test_g8_2_reason_10_accepted - NameError: name 'snap' ...
+FAILED test_access.py::test_g8_3_reason_11_accepted - NameError: name 'snap' ...
+FAILED test_access.py::test_g8_4_trimmed_spaces_not_counted - NameError: name...
+FAILED test_access.py::test_g8_5_thai_8_then_15 - NameError: name 'snap' is n...
+FAILED test_access.py::test_g8_9_thai_9_then_10 - NameError: name 'snap' is n...
+FAILED test_access.py::test_g8_6_staff_cannot_override - NameError: name 'sna...
+10 failed, 110 passed, 19 skipped, 2 deselected in 457.09s (0:07:37)

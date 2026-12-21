@@ -62,17 +62,20 @@ export default async function TelemetryPage() {
   const recentWindow = now - 30_000;
   for (const attempt of attemptsResult.rows) {
     const timestamp = attempt.t_recv == null ? NaN : new Date(attempt.t_recv).getTime();
-    for (const upstream of splitUpstreams(attempt.upstream)) {
+    const hops = splitUpstreams(attempt.upstream);
+    hops.forEach((upstream, i) => {
+      // NGINX failover: every hop but the last failed; only the last one answered.
+      const hopOk = attempt.ok && i === hops.length - 1;
       const stat = ensure(upstream);
-      if (attempt.ok) stat.count += 1;
+      if (hopOk) stat.count += 1;
       if (Number.isFinite(timestamp)) {
         if (timestamp >= stat.latestAt) {
           stat.latestAt = timestamp;
-          stat.latestOk = attempt.ok;
+          stat.latestOk = hopOk;
         }
-        if (attempt.ok && timestamp >= recentWindow) stat.recentAt = Math.max(stat.recentAt, timestamp);
+        if (hopOk && timestamp >= recentWindow) stat.recentAt = Math.max(stat.recentAt, timestamp);
       }
-    }
+    });
   }
 
   const rows = [...stats.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([upstream, stat]) => {

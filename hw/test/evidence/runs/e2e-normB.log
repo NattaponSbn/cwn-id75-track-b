@@ -1,0 +1,9 @@
+..........................s............................................. [ 51%]
+.........................ssss......................................s.    [100%]
+=========================== short test summary info ============================
+SKIPPED [1] test_access.py:926: BLOCKED: TC-TAPI-2 ต้องรีสตาร์ต web ท้ายรอบ · รันด้วย SS_RUN_TAPI2=1 pytest test/e2e/test_access.py -k tapi_2
+SKIPPED [1] test_report.py:810: BLOCKED: ไม่พบโฟลเดอร์ผลเทรน <repo>/hw/test/e2e/../../app/results/train จากระยะ M (ตั้ง SS_TRAIN_DIR)
+SKIPPED [1] test_report.py:1012: BLOCKED บางส่วน: (ก) ผ่าน · (ข) ไม่มีไฟล์ <repo>/hw/test/e2e/../../app/results/serving/loadgen_raw.jsonl จากระยะ C (ตั้ง SS_SERVING_RAW)
+SKIPPED [2] test_report.py:161: BLOCKED: TC ผูกกับเวลา ต้องรันช่วง 00:10–06:50 เวลาไทย · เวลาที่อ่านได้ 2026-12-21T22:22:57+07:00 (2026-12-21T15:22:57+00:00)
+SKIPPED [1] test_rules.py:620: ต้องรันด้วย env BUG_MODE=1 (ตรงกับเว็บที่เปิดอยู่) · ตอนนี้ BUG_MODE='0'
+135 passed, 6 skipped in 500.16s (0:08:20)

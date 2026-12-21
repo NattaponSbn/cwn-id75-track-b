@@ -1,7 +1,7 @@
 // /results — SSR of every visible row (no pagination), then ResultsTable polls /api/results every 2 s.
 // staff: own unit only · reviewer: all units · admin: 403 · not logged in: redirect /login (G12).
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { forbidden, redirect } from 'next/navigation';
 import { pool } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
 import NavBar from '@/components/NavBar';
@@ -13,17 +13,7 @@ export default async function ResultsPage() {
   const user = await getSessionUser(await cookies());
   if (!user) redirect('/login');
 
-  if (user.role === 'admin') {
-    return (
-      <>
-        <NavBar user={user} />
-        <main className="mx-auto max-w-7xl p-6">
-          <h1 className="text-xl font-bold">403 · ไม่มีสิทธิ์</h1>
-          <p>บัญชีนี้ไม่มีสิทธิ์เปิดหน้านี้</p>
-        </main>
-      </>
-    );
-  }
+  if (user.role === 'admin') forbidden();
 
   const params: unknown[] = [];
   let where = '';

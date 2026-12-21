@@ -1,0 +1,423 @@
+{
+ "run_id": "shopsnap-test",
+ "mode": "run",
+ "goal": "CoolerCheck hw/test D1-D4 docs+scripts",
+ "created": "2026-12-21T21:00:12+07:00",
+ "done": true,
+ "options": {
+  "per_account": 3,
+  "max_total": 8,
+  "timeout": 900,
+  "threshold": 95,
+  "gate_timeout": 1800,
+  "worker_budget": {},
+  "simulate_limit": []
+ },
+ "nodes": {
+  "CH": {
+   "status": "ok",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "CH",
+    "depends_on": [],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/CHARTERS.md ไฟล์เดียว. Test Charter ≥ 5 ใบ (รูปแบบเดียวกับ refA/CHARTERS.md แต่เนื้อหาของ B) (D1) รูปแบบ session-based: รหัส CH-1.. · Mission · พื้นที่/บทบาท · เวลา timebox 20–30 นาที · ความเสี่ยงที่สนใจ · ผลที่คาดไว้ (เขียนก่อนสำรวจ) ครอบ: การส่งชุดรูป (ขอบ 1/30 รูป ชนิด/ขนาดไฟล์/magic bytes · ชุดด่วน ≤5 · ลำดับ 4:1), กติกา R1–R4 (conf · desc_len · Personal Care · ขนาดภาพ) + G7 และ mock filename, การแก้ผล/ประวัติ/สิทธิ์ตามบทบาท/เขต (G8 G12), รายงาน/CSV/สีแดง G9–G11, ความทนทาน (retry G5 · poison · 429 G6 · Dispatcher หยุด/เปิด) และ /telemetry. ต่อใบมี 'สิ่งที่ผลควรเป็น' เป็นข้อ ๆ เพื่อใช้เทียบกับ EXPLORATION.md ภายหลัง\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [],
+   "planned": "yolo1",
+   "started": "2026-12-21T21:00:20+07:00",
+   "account": "yolo1",
+   "model": "sonnet",
+   "effort": "medium",
+   "value": "เขียน `test/CHARTERS.md` เสร็จแล้ว (`/workspace/plans/shopsnap/work/test/CHARTERS.md`) มี 7 Charter คือ CH-1 ถึง CH-7 ยังไม่ได้รันอะไรเลย\n\n**ทำอะไร:** ใช้โครงเดียวกับ `refA/CHARTERS.md` แต่เขียนเนื้อหาของ B ใหม่ทั้งหมด ทุกใบมี Mission, พื้นที่/บทบาท, timebox 20–30 นาที, ความเสี่ยง, ผลที่คาดไว้ และ \"สิ่งที่ผลควรเป็น\" เป็นข้อ ๆ มีตารางครอบคลุมและแม่แบบสำหรับ EXPLORATION.md ท้ายไฟล์\n\n| รหัส | หัวข้อ |\n|---|---|\n| CH-1 | ส่งชุดรูป: G1/G2/G3, atomic, magic bytes |\n| CH-2 | R1–R4, G7, mock filename |\n| CH-3 | G4 (ลำดับ 4:1) และ G6 (429, `Retry-After`) |\n| CH-4 | retry G5, poison, หยุด/เปิด Dispatcher, API ทดสอบ |\n| CH-5 | แก้ผล G8, ประวัติ, สิทธิ์ G12 |\n| CH-6 | รายงาน, CSV, เส้นแดง 75.0 |\n| CH-7 | `/telemetry`, LB, Failover, health, build-stamp |\n\n**ตรวจอะไรจริง (อ่านเอกสารและโค้ดเท่านั้น):**\n- อ่าน REQUIREMENTS, TEST-DATA, refA/CHARTERS.md และโค้ดจริง `submit/route.ts`, `override/route.ts`, `lib/rules.ts` (บางส่วน), หัวของ route results, report, csv, telemetry ไม่ได้อ่าน BUGS-SECRET\n- endpoint ยึดโค้ดจริง ไม่ยึด TEST-DATA:\n  - ส่งงาน: `POST /api/submit` (ฟิลด์ `files` และ `urgent`) ไม่ใช่ `/api/batches`\n  - แก้ผล: `POST /api/override`\n  - รายการ: `GET /api/results`\n  - รายงาน: `/api/report` และ `/api/report/csv`\n- สถานะ HTTP ที่ระบุในใบ (422 พร้อม code G1/G2/G3, 429, 409 กับรายการ ERROR) มาจากโค้ดที่อ่าน\n- ค่าที่ไม่ใช้ค่า A:\n  - เส้นแดง 75.0 ใน CH-6 เช่น 3 OK + 1 WARN + 1 ALERT = 60.0 ต้อง **แดง**\n  - R4 ใช้ด้านสั้นของภาพ ตรวจ 49×80 และ 80×49\n  - ชื่อไฟล์ `k*_f*_d*`\n- คำนวณใหม่แล้ว เช่น 125/167 = 74.9, 1/16 = 6.3, `Retry-After` ที่ 208/209/230 = 60/120/240 ตรงกับ TEST-DATA\n\n**ยังไม่ได้ตรวจ:**\n- ยังไม่ได้รันเว็บที่ localhost:3430 ผลทั้งหมดเป็นผลที่คาดไว้ ไม่ใช่ผลรัน\n- ค่า R1 (ปัดค่า conf ที่ 80 พอดี) และเงื่อนไขตัวหาร 0 ยังไม่ได้เทียบกับโค้ดส่วนที่ไม่ได้เปิดอ่าน (`rules.ts` อ่านเฉพาะบางส่วน, `report.ts` และ `dispatcher` ไม่ได้อ่าน)\n- ข้อที่ทำไม่ได้ถ้าไม่มีสิทธิ์: ตั้ง `created_at` ใน DB (CH-6 ข้อ 14), ดู `nginx_access.log`, หยุด `mock-ai-1` (CH-7), ยิง NGINX ตรง (NGINX ไม่ expose ออกนอก compose) ใบเหล่านี้เขียนให้บันทึกว่า \"ไม่ได้ตรวจ\" ได้\n- `test/e2e/make_fixtures.py` ที่ Charter อ้างถึง ผมยังไม่ได้ตรวจว่ามีอยู่ และไม่ได้สร้างให้",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-test/out/CH.md",
+   "ended": "2026-12-21T21:02:59+07:00",
+   "duration_s": 158.4,
+   "review": null
+  },
+  "TP": {
+   "status": "ok",
+   "spec": "yolo2",
+   "kind": null,
+   "type": "task",
+   "pinned": true,
+   "difficulty": 4,
+   "spec_node": {
+    "id": "TP",
+    "depends_on": [],
+    "difficulty": 4,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo2",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/TEST-PLAN.md ไฟล์เดียว. Test Plan (D2) ตามหัวข้อ: 1 ขอบเขต/กลยุทธ์/สภาพแวดล้อม/ข้อมูล, 2 ตาราง Test Case ≥ 40 ข้อ คอลัมน์: รหัส TC-… · ชื่อ · FR/BR ที่ครอบ · บทบาท/เงื่อนไขก่อน · ขั้นตอน · ข้อมูล · ผลที่คาดหวัง · ความสำคัญ · ประเภท(UI/API) · ไฟล์สคริปต์ที่จะเขียน (test/e2e/test_*.py: ใช้เฉพาะ 4 ไฟล์ test_rules.py test_queue.py test_access.py test_report.py). ต้องมีครบ (หัวข้อ 9 ของโจทย์ B): TC-R1-1..6, TC-R2-1..6, TC-R3-1..4, TC-R4-1..3 (และเสริม R4-4..6 ตาม TEST-DATA), TC-PRI-1, TC-PRI-2, TC-MOCK-1 (ตรงกับ TEST-DATA.md) และ TC ของกติกากลาง G1–G12 (ขอบ 0/1/30/31 รูป · 5242879/5242880/5242881 ไบต์ · ชนิดไฟล์ · ชุดด่วน ≤5 · ลำดับ 4:1 · แก้ผลพร้อมเหตุผล+ประวัติ · รายงาน/อัตราปกติ · สีแดง < 75.0 · CSV · เขต/บทบาท · retry 3 ครั้ง · 429 เพดาน), FR-01..FR-24 และ BR ทุกตัว (BR-G1..G12 · BR-R1..R4)ต้องมี TC ≥ 1. 3 ตารางสุดท้าย: Traceability (FR/BR → TC, ครบทุกตัวที่อยู่ใน docs/REQUIREMENTS.md), Exit Criteria เป็นตัวเลข (เช่น Must ผ่าน 100% ของข้อที่รันได้ · Should ≥ 90% · ไม่มี defect Critical/High เปิดค้าง · BUG_MODE จับได้ ≥ 2 จาก 3) และมีหัวข้อ 'ข้อสมมติ/ความเสี่ยง' ที่บอกเวลารันของ TC ที่ผูกกับเวลา (G9 เขตเวลา), และข้อสมมติ/ความเสี่ยง. ทุก TC ที่เอ่ยค่า (ขอบ) ต้องอ่านค่าจริงจาก REQUIREMENTS.md/สเปค ไม่เดา\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [],
+   "planned": "yolo2",
+   "started": "2026-12-21T21:00:20+07:00",
+   "account": "yolo2",
+   "model": "opus",
+   "effort": "xhigh",
+   "value": "ผมเขียน `test/TEST-PLAN.md` เสร็จแล้ว มี 141 Test Case แต่ยังไม่ได้รันข้อไหนเลย เอกสารนี้เป็นแผนล้วน และจากเครื่องนี้ต่อ `http://localhost:3430/api/health` ไม่ได้ (ได้รหัส 000)\n\n**สิ่งที่อยู่ในแผน**\n- **หัวข้อ 1:** ขอบเขต กลยุทธ์ สภาพแวดล้อม ข้อมูลทดสอบ คำย่อของขั้นตอน และตารางที่มาของค่าขอบ ค่าขอบทุกค่าคำนวณตามกติกา B (เกณฑ์สีแดง 75.0, R1–R4 ของ B, รูปแบบชื่อไฟล์ `kA_f90_d100`) ไม่ได้ใช้ค่าของแทร็ก A\n- **เส้นทาง API ยึดโค้ดจริง:** ใช้ `POST /api/submit` และ `POST /api/override` `{itemId,status,reason}` กับตาราง `overrides` ส่วนเอกสาร REQUIREMENTS/DESIGN/TEST-DATA เขียนเป็น `/api/batches` และ `/api/items/:id/override` ความต่างนี้อยู่ในหัวข้อ 1.7\n- **ตาราง Test Case:** ครบ 10 คอลัมน์ ใช้สคริปต์แค่ 4 ไฟล์ที่กำหนด มี TC ขั้นต่ำของโจทย์ข้อ 9 ครบ 22 ข้อ รวม TC-R4-4…6 ตาม TEST-DATA และ TC ของ G1–G12 ทุกขอบที่สั่งไว้ บวกกับ TC สำหรับ BUG_MODE\n- **Traceability:** FR-01…FR-24 และ BR ทั้ง 18 รหัสมี TC อย่างน้อย 1 ข้อ\n- **Exit Criteria:** มี 12 ข้อเป็นตัวเลข เช่น Must ผ่าน 100% ของข้อที่รันได้, Should ≥ 90%, ไม่มี defect Critical/High ค้าง, BUG_MODE จับได้ ≥ 2 จาก 3\n- **ข้อสมมติ/ความเสี่ยง:** มี 16 ข้อ รวมเวลารันของ TC ที่ผูกกับเขตเวลา คือ TC-RPT-13/14 ต้องรันช่วง 00:10–06:50 เวลาไทย ช่วงถัดไปคือ 2026-12-21T17:10Z–23:50Z\n\n**สิ่งที่ตรวจจริงแล้ว**\n- นับด้วยสคริปต์: 141 ข้อไม่ซ้ำ แบ่งเป็น Must 103 · Should 35 · Could 3 และ UI 107 · API 34 ตัวเลขในหัวข้อ 2 และ 4 ตรงกับที่นับ\n- ตาราง Traceability ตรงกับคอลัมน์ FR/BR ของแต่ละ TC ทุกแถว ไม่มีการอ้าง TC ที่ไม่มีอยู่จริง และทุกตารางมีจำนวนคอลัมน์ถูกต้อง\n- คำนวณซ้ำด้วย Python: ค่า Retry-After (60/60/120/120/180/240), อัตราปกติ 74.9/75.0/75.1/6.3, ตัวหาร 167/169 เป็นค่าน้อยที่สุดที่ให้ 74.9/75.1, ความยาวเหตุผลภาษาไทยแบบนับ code point, และการปัดลง conf_pct จาก logprob\n- ลำดับรันในหัวข้อ 1.8 ถูกแก้แล้ว ตอนตรวจครั้งแรกเจอ 4 จุดที่ข้อ \"ต่อจาก\" จะใช้ไม่ได้ถ้ารันตามลำดับแถวในตาราง\n\n**สิ่งที่ยังไม่ได้ตรวจ**\n- ไม่ได้รัน TC ใดเลย เพราะเว็บต่อไม่ได้\n- ยังไม่ได้ดูโครงอินพุตของฟังก์ชันใน `ai/common/hw.py` และ `ai/loadgen/summarize.py` ที่ TC-ANS-2, TC-QUAL-1 และ TC-SRV-1 จะเรียก เห็นแค่ชื่อฟังก์ชัน\n- วิธีรีสตาร์ตเว็บสำหรับ TC-TAPI-2 ยังไม่ได้ลอง\n- จากการอ่านโค้ด หน้า `/results` ของ `admin1` น่าจะตอบ HTTP 200 แต่แสดงข้อความ \"403\" ซึ่งอาจไม่ผ่านนิยาม \"/login หรือ 403\" ของโจทย์ แต่ยังไม่ได้ยืนยัน\n\n**เรื่องที่ต้องบอกเกี่ยวกับ D5:** ตอนอ่าน `scripts/smoke_test.py` (อยู่ในรายการไฟล์ที่อ่านได้) ผมเห็นคอมเมนต์ราวบรรทัด 287 ที่บอกว่าบั๊กของ BUG_MODE ทำให้ TC ไหนล้ม เห็นโดยไม่ได้ตั้งใจ ผมไม่ได้อ่าน `BUGS-SECRET.md` และไม่ได้อ่านส่วนของ `rules.ts` ที่ใช้ `BUG_MODE` แผนไม่ได้เพิ่มหรือตัด TC เพราะข้อมูลนี้ TC ของ R1–R4 ทุกข้อมาจากโจทย์ข้อ 9 และ TEST-DATA อยู่แล้ว เรื่องนี้บันทึกไว้ในความเสี่ยงข้อ 14 และแนะนำให้ agent ที่ยังไม่ได้เปิดไฟล์นั้นเป็นคนรันและสรุป D5",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-test/out/TP.md",
+   "ended": "2026-12-21T21:16:20+07:00",
+   "duration_s": 959.5,
+   "review": null
+  },
+  "PR": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "PR",
+    "depends_on": [
+     "TP"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/PLAN-REVIEW.md ไฟล์เดียว. คุณคือผู้ตรวจไขว้จากค่ายอื่น (Codex) ที่ไม่ได้เขียนแผน. อ่าน test/TEST-PLAN.md (อย่าเชื่อ ตรวจทีละข้อเทียบ REQUIREMENTS.md, สเปคโจทย์ และกฎ R1–R4/G1–G12) แล้วเขียนผลตรวจ: ระบุตัวเองบรรทัดต้นว่า 'ผู้ตรวจ: Codex (บัญชี cyolo1) · ผู้เขียนแผน: Claude (บัญชี yolo2)' · ตารางข้อค้นพบ F-1.. คอลัมน์: ความรุนแรง (สูง/กลาง/ต่ำ) · TC/ส่วนที่เกี่ยว · ปัญหา (เช่น ผลคาดหวังผิดค่าขอบ, FR/BR ที่ครอบไม่จริง, ขั้นตอนทำซ้ำไม่ได้, ขาด TC) · ข้อเสนอแก้ · สถานะแก้ (ใส่ 'รอแก้') · สรุปจำนวนต่อระดับ. ห้ามเกรงใจ หาให้ลึกจริง (อย่างน้อยพยายามตรวจค่าคาดหวังทุกข้อของ R1–R4/G ใหม่ด้วยมือ)\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "TP"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T21:16:20+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "high",
+   "value": "สร้าง [PLAN-REVIEW.md](/workspace/plans/shopsnap/work/test/PLAN-REVIEW.md) ไฟล์เดียวตามที่ขอ พบ 2 ข้อ: ระดับกลาง 1 ข้อเรื่องชื่อคอลัมน์ใน TC-OUT-1 และระดับต่ำ 1 ข้อเรื่องรหัส TC-MOCK-4 ที่ไม่มีในตารางทดสอบ\n\nตรวจผลคาดหวัง R1–R4 และ G1–G12 ด้วยมือแล้ว ค่าที่ระบุสอดคล้องกับกติกาแทร็ก B การตรวจนี้ไม่ได้รันเว็บหรือสคริปต์",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-test/out/PR.md",
+   "ended": "2026-12-21T21:19:58+07:00",
+   "duration_s": 217.2,
+   "review": null
+  },
+  "PF": {
+   "status": "ok",
+   "spec": "yolo2",
+   "kind": null,
+   "type": "task",
+   "pinned": true,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "PF",
+    "depends_on": [
+     "PR"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo2",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/TEST-PLAN.md ไฟล์เดียว. เขียน test/TEST-PLAN.md ฉบับแก้ไขใหม่ทั้งไฟล์ โดยอ่านฉบับปัจจุบันของ test/TEST-PLAN.md และ test/PLAN-REVIEW.md แก้ทุกข้อที่ความรุนแรง 'สูง' และข้อ 'กลาง' ที่แก้ได้ (ถ้าไม่เห็นด้วยกับข้อใดให้คงไว้และเหตุผลต้องสั้นอยู่ท้ายแผนในหัวข้อ 'ข้อที่ไม่แก้') เพิ่มหัวข้อท้ายแผน 'ประวัติการแก้ตาม PLAN-REVIEW' ระบุ F-n → แก้อย่างไร\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "PR"
+   ],
+   "planned": "yolo2",
+   "started": "2026-12-21T21:19:58+07:00",
+   "account": "yolo2",
+   "model": "opus",
+   "effort": "high",
+   "value": "แก้ `test/TEST-PLAN.md` ตาม PLAN-REVIEW เสร็จแล้ว รายงานตรวจไม่มีข้อระดับสูง มีระดับกลาง 1 ข้อและระดับต่ำ 1 ข้อ ข้อเสนอของผู้ตรวจไม่ได้ทำตามทั้งสองข้อ เพราะพอเทียบกับโค้ดจริงแล้วถ้าทำตามจะได้แผนที่ผิด\n\n**ทำอะไร** (แก้เฉพาะจุดในไฟล์ แล้วต่อสองหัวข้อใหม่ไว้ท้ายแผน)\n- **F-1 (กลาง):** ผู้ตรวจเสนอให้เปลี่ยน `enqueue_no` เป็น `enqueue_order` ตามเอกสาร แต่ `app/web/db/schema.sql:26` ของจริงใช้ `enqueue_no` และไม่มีคอลัมน์ `enqueue_order` เลย ถ้าเปลี่ยนตาม SQL จะใช้กับเว็บจริงไม่ได้ จึงไม่เปลี่ยนชื่อ แต่แก้เรื่องที่ผู้ตรวจห่วง คือ SQL จะล้มถ้าชื่อคอลัมน์ไม่ตรงกับ schema:\n  - TC-OUT-1 อ่านชื่อคอลัมน์จาก `information_schema` เก็บไว้ใน `ENQ_COL` ก่อนใช้ ถ้าหาไม่เจอให้ตัดสินเป็น `BLOCKED` ไม่ใช่ FAIL ของเว็บ และเพิ่มการตรวจว่า DB `seq` IS NULL\n  - เพิ่ม 2 แถวในหัวข้อ 1.7: `enqueue_order` ↔ `enqueue_no` และ `dispatch_seq` ↔ `seq`\n  - ขั้น DB(SQL) ในหัวข้อ 1.4 ระบุให้ยึด `schema.sql` และเพิ่มเรื่องนี้ในความเสี่ยงข้อ 3\n- **F-2 (ต่ำ):** ผู้ตรวจบอกว่าไม่มี TC-MOCK-4 แต่มีอยู่จริงในหัวข้อ 2.4 (mock หน่วง `MOCK_DELAY_MS`) จึงไม่ตัดออกและไม่เพิ่มใหม่ แก้แค่แถว FR-21 ให้บอกว่าแต่ละรหัสอยู่หัวข้อไหน กันอ่านพลาดซ้ำ\n- **แก้เพิ่มที่ไม่อยู่ในรายงาน:** SQL ของ TC-HIS-1 เดิมมีค่าที่ต้องแทนเอง (`<_g1>`) และไม่ระบุตารางของ `item_id` แก้เป็น subquery หาจากชื่อไฟล์แทน\n- เพิ่มหัวข้อ 6 \"ประวัติการแก้ตาม PLAN-REVIEW\" (F-n → แก้อย่างไร) และหัวข้อ 7 \"ข้อที่ไม่แก้\" พร้อมเหตุผลสั้น ๆ\n\n**ตรวจอะไรจริง**\n- เปิด `schema.sql` ดูแล้ว คอลัมน์ทุกตัวที่ SQL ในแผนอ้างถึงมีอยู่จริงในตาราง `items`, `attempts`, `overrides`, `users`, `batches`, `item_blobs`\n- `api/results/route.ts` ก็ใช้ `ORDER BY enqueue_no` ตรงกัน\n- ผู้ใช้และฐานข้อมูลของ `psql` ชื่อ `shopsnap` ตรงกับ `docker-compose.yml`\n- นับ TC ด้วยสคริปต์ทั้งก่อนและหลังแก้: 141 ข้อ (Must 103, Should 35, Could 3, UI 107, API 34) และทุกแถวมี 10 คอลัมน์เท่ากัน\n\n**ยังไม่ได้ตรวจ**\n- ยังไม่ได้รันเว็บหรือสคริปต์ใด ๆ บัญชีนี้ยังต่อ `localhost:3430` ไม่ได้ (ตามที่บันทึกไว้บนกระดาน)\n- ยังไม่ได้ยืนยันว่าฐานข้อมูลที่รันอยู่ใช้ schema เดียวกับ `schema.sql` ขั้นอ่าน `information_schema` ใน TC-OUT-1 จะตรวจเรื่องนี้ตอนรัน\n- ไม่ได้ไล่คำนวณผลคาดหวังข้ออื่นซ้ำ เพราะรอบนี้ไม่ได้แก้ค่าเหล่านั้น\n- ไม่ได้เปิด `docs/BUGS-SECRET.md`",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-test/out/PF.md",
+   "ended": "2026-12-21T21:21:59+07:00",
+   "duration_s": 121.2,
+   "review": null
+  },
+  "PV": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "PV",
+    "depends_on": [
+     "PF"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/PLAN-REVIEW.md ไฟล์เดียว. เขียน test/PLAN-REVIEW.md ใหม่ทั้งไฟล์: คงบรรทัดผู้ตรวจ/ผู้เขียนและตารางข้อค้นพบเดิมไว้ทุกข้อ (อ่านจากไฟล์เดิม) แต่เติมคอลัมน์ 'ผลการแก้' ให้ตรวจ test/TEST-PLAN.md ฉบับที่แก้แล้วจริงว่าแต่ละข้อถูกแก้หรือไม่ (ระบุ ✔ แก้แล้ว + อ้างที่ไหนในแผน / ✘ ไม่แก้ + เหตุผล) ข้อ 'สูง' ทุกข้อต้องมีผลการแก้ แล้วเพิ่มสรุปท้ายไฟล์\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "PF"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T21:22:00+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "เขียน [test/PLAN-REVIEW.md](/workspace/plans/shopsnap/work/test/PLAN-REVIEW.md) ใหม่ โดยคงผู้ตรวจและข้อค้นพบเดิม พร้อมเพิ่มผลการแก้และสรุปท้ายไฟล์\n\nตรวจเทียบกับ TEST-PLAN จริง: F-1 ไม่ทำตามข้อเสนอเดิมเพราะ schema ใช้ `enqueue_no`; F-2 ระบุตำแหน่ง TC-MOCK-4 ที่มีอยู่แล้วในหัวข้อ 2.4\n\nยังไม่ได้รันเว็บหรือสคริปต์ทดสอบ การตรวจ `git diff --check` ทำไม่ได้เพราะโฟลเดอร์นี้ไม่ใช่ Git repository.",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-test/out/PV.md",
+   "ended": "2026-12-21T21:22:56+07:00",
+   "duration_s": 56.2,
+   "review": null
+  },
+  "E0": {
+   "status": "ok",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "E0",
+    "depends_on": [
+     "PF"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/e2e/conftest.py ไฟล์เดียว. ดัดแปลงจาก refA/e2e/conftest.py (ใช้เป็นฐาน: Api/Recorder/GIF/results hook ผ่านการรันจริงแล้ว) ให้เหมาะกับ B: สร้างภาพ PNG/JPG ที่มีขนาดพิกเซลกำหนดได้ (กว้าง×สูง สำหรับ R4) ด้วย Pillow · endpoint ส่งงานตามโค้ด B จริง · ไฟล์ขนาด 5242879/5242880/5242881 ไบต์ที่ยังเป็น PNG/JPEG ถูกต้อง (ตรวจ magic bytes ฝั่ง B) · ไฟล์ปลอม fake.jpg (ข้อความ hello) · ไฟล์ว่าง 0 ไบต์. fixture เดิมครบ: base_url จาก env BASE_URL (ค่าเริ่ม http://localhost:8080) · test_key hw-test-key · fixture `api` สำหรับ reset/dispatcher ผ่าน urllib · fixture login(role) ที่ใช้ UI จริง (อ่านชื่อบัญชีจาก REQUIREMENTS/สเปค) · ตัวช่วยสร้างไฟล์ภาพเล็กๆ จริง (PNG/JPG ผ่าน Pillow ถ้ามี ไม่งั้นไบต์ขั้นต่ำที่ใช้ได้) และไฟล์ขนาด 5242879/5242880/5242881 ไบต์ (ต่อท้ายด้วยศูนย์) ที่ tmp · และการอัด GIF ต่อ TC: fixture อัตโนมัติ (autouse) ที่หลังแต่ละ step สำคัญเรียก helper `snap(page)` เก็บ PNG ใน tmp แล้วตอนจบเทสต์ประกอบ GIF 10 fps กว้าง 960 px ≤ 3 MB ≤ 20 วินาที (Pillow ถ้าไม่ได้ให้ใช้ ffmpeg) ไปที่ EVIDENCE_DIR/<TC-ID>.gif โดยรหัส TC ดึงจากเครื่องหมาย `@pytest.mark.tc('TC-R1-1')` (ลงทะเบียน marker ด้วย) · รองรับ parametrize: marker ใช้ id ต่อ param ได้ · ถ้าเทสต์ล้ม ให้เก็บ GIF ด้วย (ชื่อเดียวกัน) · ต้องเขียนผลต่อ TC ลง EVIDENCE_DIR/results.jsonl (tc, outcome, duration, note) ผ่าน pytest hook เพื่อให้รายงานสร้างอัตโนมัติ\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "PF"
+   ],
+   "planned": "yolo1",
+   "started": "2026-12-21T21:22:00+07:00",
+   "account": "yolo1",
+   "model": "opus",
+   "effort": "high",
+   "value": "ฉันเขียน `test/e2e/conftest.py` เสร็จแล้ว (1035 บรรทัด) โดยใช้ `refA/e2e/conftest.py` เป็นฐาน แต่ส่วนบราวเซอร์และ API ยังไม่ได้รันกับเว็บจริง เพราะเครื่องนี้ไม่มี Playwright และ `http://localhost:3430/api/health` ไม่ตอบ (ได้ 000) ส่วนที่ไม่ต้องใช้เว็บตรวจผ่านหมดแล้ว\n\n**สิ่งที่ทำ**\n- **API (`api`)**: ยึดเส้นทางตามโค้ด B จริง ส่งงานที่ `POST /api/submit` (ส่วน `files` ซ้ำได้ + `urgent`) ส่วน `results` / `override` / `report` / `report_csv` / `telemetry` / `me` ก็ยึดตามโค้ดจริงเช่นกัน มี `api.session('staff1')` ไว้ล็อกอินผ่าน API ส่วน reset/dispatcher ใช้ header `X-Test-Key` และถ้าเทสต์หยุด dispatcher ค้างไว้ ตอนจบจะสั่งให้ทำงานต่อเอง\n- **ภาพขนาดพิกเซลจริง (R4)**: `make_image(name, w=, h=, fmt=, size=, data=)` และ `td_file('s49/kA_f90_d100.jpg')` อ่านขนาดจากชื่อโฟลเดอร์ตาม TEST-DATA.md (`sNN` = NN×80 · `sNNl` = 80×NN · อื่น ๆ = 60×80) ไฟล์ชื่อเดียวกันวางคนละโฟลเดอร์ได้ และตอนอัปโหลดจะใช้แค่ชื่อไฟล์\n- **ไฟล์ตามขนาดไบต์ (G2)**: `sized_files` ให้ PNG 60×80 ขนาด 5242879/5242880/5242881 ไบต์ PNG เติมไบต์ศูนย์เป็น chunk `prVt` ส่วน JPEG ต่อศูนย์ท้ายไฟล์ ใส่ `pad='zeros'` เพื่อต่อท้ายตรง ๆ ได้\n- **ไฟล์ปลอมและไฟล์ว่าง**: `fake_jpg` (ข้อความ `hello`) และ `empty_file` (0 ไบต์) นอกจากนี้ `type/anim.gif`, `pic.webp`, `doc.pdf` สร้างผ่าน `td_file` ได้\n- **ตัวช่วยกติกา B**: `expect_status` และ `expect_status_for` เขียนใหม่ตามสเปค R1–R4 ไม่ได้ import จากโค้ดเว็บ มี `ok_rate` / `is_red` ใช้เส้นแดง 75.0 และ `read_short_side` ที่อ่านขนาดภาพแบบเดียวกับฝั่ง B\n- **ส่วนที่คงจาก A**: `login(role)` ผ่าน UI จริง (บัญชี staff1/staff2/reviewer1/admin1 รหัส `Hw-test-pass`), marker `tc` (ใช้ต่อ param ได้), `snap(page)` แบบ autouse ที่ประกอบ GIF ให้ทั้งเทสต์ผ่านและล้ม และการเขียนผลลง `EVIDENCE_DIR/results.jsonl` ผ่าน pytest hook\n\n**ตรวจจริงแล้ว (ใน /tmp ไม่ได้แตะเว็บ)**\n- **ภาพ**: Pillow เปิดอ่านได้ทุกไฟล์และได้ขนาดตรงที่กำหนด (49×80, 80×49, 50/51, 60×80, PNG และ JPG) ขนาดไบต์ตรงทั้ง 3 ค่า\n- **ตัวอ่าน header ของ B**: ดึงฟังก์ชัน `imageShortSide` จาก `submit/route.ts` มารันด้วย node กับไฟล์ที่สร้าง ไฟล์ที่ตั้งใจให้ถูกได้ด้านสั้นตรงทุกไฟล์ ส่วน fake/empty/pdf/gif/webp ได้ `null` ซึ่งเว็บจะตอบ 422 G2\n- **ผลคาดหวัง**: `expect_status_for` ตรงกับตาราง TEST-DATA ทั้ง 31 แถว และ `ok_rate(3,1,1)` ได้ 60.0 ซึ่งนับเป็นแดง ส่วน 75.0 ไม่แดง\n- **hook และ GIF**: รัน pytest กับ page ปลอม 12 เทสต์ ได้ผลตามคาดครบ ผ่าน 10, ล้ม 1 (ตั้งใจให้ล้ม), ข้าม 1\n  - รหัส TC ออกถูกทั้งแบบใส่ต่อ param, แบบเรียงตามลำดับ param และแบบ dict\n  - เทสต์ที่ล้มได้ GIF และ note ครบ ส่วนเทสต์ที่ข้ามบันทึกเป็น BLOCKED\n  - GIF ทุกไฟล์ 960×600 และ 10 fps กรณีมาก 120 snap ถูกจำกัดเหลือ 200 เฟรม (20 วินาที) ขนาด 2.81 MB\n  - ทางสำรอง ffmpeg ก็สร้าง GIF ได้\n- pyflakes ไม่พบปัญหา\n\n**ยังไม่ได้ตรวจ**\n- `login` ผ่าน UI, `goto`, `snap` บนหน้าจริง และ `evidence_card` ยังไม่ได้รัน\n- API ทุกเส้นยังไม่ได้ยิงกับเว็บจริง จึงยังไม่ได้ยืนยันว่าเว็บรับ 5242880 และปฏิเสธ 5242881 จริง\n- JPEG สำรองตอนไม่มี Pillow แก้แค่ขนาดใน header ซึ่งพอสำหรับ mock และตัวอ่าน header ของ B แต่ภาพที่ถอดรหัสออกมาอาจไม่สมบูรณ์\n\n**ข้อควรรู้**\n- ค่าเริ่มของ `BASE_URL` เป็น `http://localhost:8080` ตามที่กำหนด ต้องตั้ง `BASE_URL=http://localhost:3430` ตอนรัน (หรือใช้ `SS_BASE_URL`)\n- ระหว่างอ่าน `rules.ts` เพื่อดูเส้นทาง ฉันเห็นส่วนที่เกี่ยวกับ BUG_MODE ด้วย แต่ไม่ได้นำมาใช้ ผลคาดหวังทั้งหมดคำนวณจากสเปค",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-test/out/E0.md",
+   "ended": "2026-12-21T21:26:25+07:00",
+   "duration_s": 265.6,
+   "review": null
+  },
+  "E-rules": {
+   "status": "ok",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "E-rules",
+    "depends_on": [
+     "E0"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/e2e/test_rules.py ไฟล์เดียว. เขียนสคริปต์ pytest-playwright ทดสอบ TC-R*/TC-PRI/TC-MOCK และ TC ของ G7 ทั้งหมดในแผน (ส่งไฟล์ตามชื่อใน TEST-DATA.md ที่ขนาดภาพ/รูปแบบตรงตามกรณี แล้วอ่าน data-status จากหน้าผลลัพธ์) อ่านแผนจาก test/TEST-PLAN.md (ฉบับแก้ล้ว) และใช้ fixture ใน test/e2e/conftest.py (อ่านก่อน). ทุก TC ในแผนที่ชี้มาไฟล์นี้ต้องมีฟังก์ชันทดสอบ + @pytest.mark.tc('<รหัส>') ตรงกับแผน 1:1 (ห้ามตกหล่น ห้ามเพิ่มรหัสที่ไม่มีในแผน). ใช้ data-testid ตามสเปคและโค้ดจริงใน web/app (อ่านหน้าจริงก่อนเขียน ห้ามเดา testid). ใช้ expect/auto-wait ไม่ใช้ sleep ยาว. ทดสอบผ่าน UI จริงเป็นหลัก API ทดสอบใช้เฉพาะ reset/dispatcher\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "E0"
+   ],
+   "planned": "yolo1",
+   "started": "2026-12-21T21:26:26+07:00",
+   "account": "yolo1",
+   "model": "opus",
+   "effort": "high",
+   "value": "I wrote `test/e2e/test_rules.py`, but it hasn't run against the real web yet: `http://localhost:3430` wasn't answering (connection refused). So the PASS results below are from a mock server I built in `/tmp` to try the script's steps, not from ShopSnap.\n\n**What I did**\n- The file has 40 test codes, matched 1:1 with the plan (none missing, none duplicated, none outside the plan). That is the 38 codes in section 2.1: TC-R1-1…8, TC-R2-1…7, TC-R3-1…4, TC-R4-1…7, TC-PRI-1…6, TC-MOCK-1…3, TC-ANS-1/2 and TC-RULE-1. It also has TC-BUG-1/2. Their plan row lists all 4 files, and `test_rules.py` runs last alphabetically, so I put them here.\n- Test order follows section 1.8 of the plan: send the B-R1 batch once through the UI (27 files) → R4 one file per batch → TC-PRI-2 → TC-PRI-6 → TC-RULE-1 → TC-ANS-2 → TC-BUG.\n- The status checks read `data-status` from `/results` and wait with `expect` (no long sleeps). The API is used only for reset, for waiting until results are final, and for the plan's API-type cases (TC-ANS-1, TC-RULE-1, and the image short side in R4).\n- The real `/results` page has no item id and doesn't show the short side. Several R4 files share the name `kA_f90_d100.jpg`, so the script tells their rows apart using the item id from `/api/results`, which lists rows in the same order as the page.\n- The conftest doesn't create the `prog49/` folder (it would give a 60×80 image), so for TC-R4-7 the script builds a real progressive 49×80 JPEG with Pillow.\n\n**What I actually verified**\n- Collection: all 40 codes match the plan exactly.\n- Every expected value matches the plan table and the B-track rule calculation in conftest. The R4 test files really have a short side of 49 / 50 / 51 px.\n- **TC-ANS-2 passed against the real `ai/common/hw.py`**: conf_pct = 95, 80, 79, 50, 49, 100, 0 and desc_len = 13, 0, 0, 13.\n- TC-R1-1 against port 3430 came out as BLOCKED (setup error), which is the right outcome when the web is down.\n- On the mock server (using the same testids as the real code and the inline submit script copied from `submit/page.tsx`), 38 passed. When I seeded wrong behaviour into the mock (short side 50 → INVALID, conf 80 → WARN), the script caught it: TC-R1-5, TC-R4-2, TC-R4-5 and TC-RULE-1 failed. TC-BUG-1 found 2 rules failing newly and wrote `bug-summary.json`, and TC-BUG-2 passed after switching back. GIFs came out at about 200 KB per TC.\n\n**Not yet verified**\n- None of the 38 web cases have run against the real ShopSnap. Things still unconfirmed there: real login and `/submit`, the mock AI's category names and how the dispatcher records `originalStatus`, the 36-row count for TC-RULE-1, and how `imageShortSide` is read from a progressive JPEG.\n- TC-BUG-1/2 have not been tried with the real web's `BUG_MODE`.\n- For the record, I opened `web/lib/rules.ts` (allowed in the brief) and it contains the `BUG_MODE` branches. The tests don't use any of that; all expectations come from the plan.\n\nTo run it: `BASE_URL=http://localhost:3430 /tmp/e0venv/bin/python -m pytest test/e2e/test_rules.py` (that venv has playwright and Chromium working).",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-test/out/E-rules.md",
+   "ended": "2026-12-21T21:38:24+07:00",
+   "duration_s": 718.0,
+   "review": null
+  },
+  "E-queue": {
+   "status": "failed",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "E-queue",
+    "depends_on": [
+     "E0"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/e2e/test_queue.py ไฟล์เดียว. เขียนสคริปต์ pytest-playwright ทดสอบ TC ของ G1 G2 G3 G4 G5 G6 (จำนวนรูป ขนาด/ชนิดไฟล์ ชุดด่วน ลำดับ 4:1 retry 429) ที่ระบุไฟล์สคริปต์นี้ในแผน อ่านแผนจาก test/TEST-PLAN.md (ฉบับแก้ล้ว) และใช้ fixture ใน test/e2e/conftest.py (อ่านก่อน). ทุก TC ในแผนที่ชี้มาไฟล์นี้ต้องมีฟังก์ชันทดสอบ + @pytest.mark.tc('<รหัส>') ตรงกับแผน 1:1 (ห้ามตกหล่น ห้ามเพิ่มรหัสที่ไม่มีในแผน). ใช้ data-testid ตามสเปคและโค้ดจริงใน web/app (อ่านหน้าจริงก่อนเขียน ห้ามเดา testid). ใช้ expect/auto-wait ไม่ใช้ sleep ยาว. ทดสอบผ่าน UI จริงเป็นหลัก API ทดสอบใช้เฉพาะ reset/dispatcher\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "E0"
+   ],
+   "planned": "yolo2",
+   "started": "2026-12-21T21:26:26+07:00",
+   "account": "yolo2",
+   "model": "opus",
+   "effort": "high",
+   "value": "You've hit your 5-hour limit · resets 1:50am (Asia/Bangkok)",
+   "error": "You've hit your 5-hour limit · resets 1:50am (Asia/Bangkok)",
+   "out": "/workspace/.agent-team/shopsnap-test/out/E-queue.md",
+   "ended": "2026-12-21T21:33:46+07:00",
+   "duration_s": 440.4,
+   "review": null
+  },
+  "E-access": {
+   "status": "failed",
+   "spec": "yolo2",
+   "kind": null,
+   "type": "task",
+   "pinned": true,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "E-access",
+    "depends_on": [
+     "E0"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo2",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/e2e/test_access.py ไฟล์เดียว. เขียนสคริปต์ pytest-playwright ทดสอบ TC ของ FR-01/02 G8 G12 (เข้าสู่ระบบ บทบาท เขต 403 การแก้ผลพร้อมเหตุผลและประวัติ) อ่านแผนจาก test/TEST-PLAN.md (ฉบับแก้ล้ว) และใช้ fixture ใน test/e2e/conftest.py (อ่านก่อน). ทุก TC ในแผนที่ชี้มาไฟล์นี้ต้องมีฟังก์ชันทดสอบ + @pytest.mark.tc('<รหัส>') ตรงกับแผน 1:1 (ห้ามตกหล่น ห้ามเพิ่มรหัสที่ไม่มีในแผน). ใช้ data-testid ตามสเปคและโค้ดจริงใน web/app (อ่านหน้าจริงก่อนเขียน ห้ามเดา testid). ใช้ expect/auto-wait ไม่ใช้ sleep ยาว. ทดสอบผ่าน UI จริงเป็นหลัก API ทดสอบใช้เฉพาะ reset/dispatcher\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "E0"
+   ],
+   "planned": "yolo2",
+   "started": "2026-12-21T21:26:26+07:00",
+   "account": "yolo2",
+   "model": "opus",
+   "effort": "high",
+   "value": "You've hit your 5-hour limit · resets 1:50am (Asia/Bangkok)",
+   "error": "You've hit your 5-hour limit · resets 1:50am (Asia/Bangkok)",
+   "out": "/workspace/.agent-team/shopsnap-test/out/E-access.md",
+   "ended": "2026-12-21T21:32:13+07:00",
+   "duration_s": 347.2,
+   "review": null
+  },
+  "E-report": {
+   "status": "failed",
+   "spec": "yolo2",
+   "kind": null,
+   "type": "task",
+   "pinned": true,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "E-report",
+    "depends_on": [
+     "E0"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/work",
+    "timeout": 1800,
+    "account": "yolo2",
+    "type": "task",
+    "board": true,
+    "prompt": "โปรเจกต์: ShopSnap (โจทย์ข้อ 4 แทร็ก B) ระยะ D Verification (โหมดจำลอง AI_MODE=mock). cwd = /workspace/plans/coolercheck/work. อ่านได้: docs/{USER-STORIES,REQUIREMENTS,DESIGN,TEST-DATA}.md (ของเรา; TEST-DATA.md มีตารางกรณีพร้อมรหัส TC อยู่แล้ว) · โจทย์: /workspace/plans/shopsnap/ref/spec/04_shopsnap.md (หัวข้อ 9 = Test Case ขั้นต่ำ) และ /workspace/plans/shopsnap/ref/spec/README.md (กติกากลาง G1–G12 · หัวข้อ 'ระยะ D' · หัวข้อ data-testid/API ทดสอบ ~บรรทัด 740-830 · เกณฑ์ D1–D5) · เว็บจริง: /workspace/plans/shopsnap/app (web/app/*/page.tsx, web/lib/rules.ts, scripts/smoke_test.py ผ่านครบ V1–V16 แล้ว). เว็บที่รันทดสอบ: http://localhost:3430 (web ตรง · nginx expose เฉพาะภายใน compose) · บัญชีผ่านรหัส Hw-test-pass (ดู REQUIREMENTS/สเปค) · API ทดสอบ POST /api/test/reset และ /api/test/dispatcher ใช้ header X-Test-Key: hw-test-key.\nห้ามอ่านหรืออ้างอิง docs/BUGS-SECRET.md ทุกกรณี (เป็นงาน bug hunt แบบไม่ดูเฉลย D5). ห้ามแก้ไฟล์นอกที่ระบุ. **ข้อควรระวังแทร็ก B (ต่างจาก A):** AI คือ Qwen3-VL (mock รับชื่อไฟล์รูปแบบ k<A|P|C|F>_f<conf>_d<len> เช่น kA_f90_d100) กติกา R1–R4 ของ B: R1 conf_pct (<50 ALERT · 50–79 WARN · ≥80 OK) · R2 desc_len (<20 หรือ >200 WARN) · R3 หมวด Personal Care (kP) WARN · R4 ด้านสั้นของภาพ <50 พิกเซล INVALID (ต้องสร้างภาพขนาดพิกเซลจริง เช่น 49×80 · 80×49 · PNG/JPG) · เกณฑ์แดงรายงาน G10 = 75.0 (A คือ 60.0) · ภาพชื่อไฟล์ตามแบบ TEST-DATA.md (มีโฟลเดอร์ s49/ s50/ size/ type/) · endpoint ส่งงาน อ่านจาก web/app/api/*/route.ts จริง (TEST-DATA อาจเขียน /api/batches แต่โค้ดจริงอาจเป็น /api/submit ให้ยึดโค้ดจริง) · จำนวน FR = 24 (FR-01..FR-24) ตามเอกสาร B. มีตัวอย่างแผน/สคริปต์ของแทร็ก A ที่ผ่านการรันจริงแล้วใน refA/ (CHARTERS.md · TEST-PLAN.md · e2e/*.py): ใช้เป็นโครงและรูปแบบได้ แต่ห้ามคัดลอกค่า/ผลคาดหวังของ A ต้องคำนวณใหม่ตามกติกา B ทุกข้อ. ภาษาไทยในเอกสาร. ห้ามกุผลการรัน: เอกสารนี้เป็นแผน/สคริปต์ ผลรันจริงจะมาจากการรันภายหลัง.\n\n=== งานย่อย ===\nเขียนเฉพาะไฟล์ test/e2e/test_report.py ไฟล์เดียว. เขียนสคริปต์ pytest-playwright ทดสอบ TC ของ G9 G10 G11 FR-11/12/13 (รายงานรายวัน อัตราปกติ สีแดง CSV /telemetry) อ่านแผนจาก test/TEST-PLAN.md (ฉบับแก้ล้ว) และใช้ fixture ใน test/e2e/conftest.py (อ่านก่อน). ทุก TC ในแผนที่ชี้มาไฟล์นี้ต้องมีฟังก์ชันทดสอบ + @pytest.mark.tc('<รหัส>') ตรงกับแผน 1:1 (ห้ามตกหล่น ห้ามเพิ่มรหัสที่ไม่มีในแผน). ใช้ data-testid ตามสเปคและโค้ดจริงใน web/app (อ่านหน้าจริงก่อนเขียน ห้ามเดา testid). ใช้ expect/auto-wait ไม่ใช้ sleep ยาว. ทดสอบผ่าน UI จริงเป็นหลัก API ทดสอบใช้เฉพาะ reset/dispatcher\nจบด้วยสรุปสั้น: ทำอะไร ตรวจอะไรจริง และสิ่งที่ยังไม่ได้ตรวจ."
+   },
+   "depends_on": [
+    "E0"
+   ],
+   "planned": "yolo2",
+   "started": "2026-12-21T21:26:26+07:00",
+   "account": "yolo2",
+   "model": "opus",
+   "effort": "high",
+   "value": "You've hit your 5-hour limit · resets 1:50am (Asia/Bangkok)",
+   "error": "You've hit your 5-hour limit · resets 1:50am (Asia/Bangkok)",
+   "out": "/workspace/.agent-team/shopsnap-test/out/E-report.md",
+   "ended": "2026-12-21T21:34:47+07:00",
+   "duration_s": 501.3,
+   "review": null
+  }
+ },
+ "accounts": {
+  "yolo1": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 5.1s",
+   "role": "ลูกทีม",
+   "stopped": false,
+   "quota": {
+    "account": "yolo1",
+    "as_of": "2026-12-21T21:00:12+07:00",
+    "source": "/usage",
+    "session_pct": 16,
+    "session_resets": "Dec 22, 1:30am (Asia/Bangkok)",
+    "week_pct": 3,
+    "week_resets": "Dec 28, 5pm (Asia/Bangkok)"
+   }
+  },
+  "yolo2": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 4.3s",
+   "role": "ลูกทีม",
+   "stopped": true,
+   "quota": {
+    "account": "yolo2",
+    "as_of": "2026-12-21T21:00:17+07:00",
+    "source": "/usage",
+    "session_pct": 0,
+    "session_resets": "Dec 22, 1:50am (Asia/Bangkok)",
+    "week_pct": 17,
+    "week_resets": "Dec 22, 12am (Asia/Bangkok)"
+   },
+   "stop_reason": "โควตา 100% ≥ เกณฑ์ 95%"
+  },
+  "cyolo1": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 8.8s",
+   "role": "ลูกทีม",
+   "stopped": false,
+   "quota": {
+    "account": "cyolo1",
+    "source": "sessions rollout",
+    "as_of": null,
+    "note": "ไม่มีข้อมูล (ยังไม่มี rollout ที่ไม่ใช่ ephemeral) ใช้ quota --refresh"
+   }
+  }
+ },
+ "running": [],
+ "switches": [],
+ "lead_history": [],
+ "events": [
+  {
+   "account": "yolo2",
+   "reason": "โควตา 100% ≥ เกณฑ์ 95%",
+   "ts": "2026-12-21T21:32:13+07:00",
+   "event": "worker_stop"
+  }
+ ],
+ "leader": {},
+ "final": null,
+ "pool": [
+  "yolo1",
+  "yolo2",
+  "cyolo1"
+ ]
+}
