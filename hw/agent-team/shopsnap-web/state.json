@@ -1,0 +1,551 @@
+{
+ "run_id": "shopsnap-web",
+ "mode": "run",
+ "goal": "ShopSnap B: web+mock adapt",
+ "created": "2026-12-21T09:26:22+07:00",
+ "done": true,
+ "options": {
+  "per_account": 3,
+  "max_total": 8,
+  "timeout": 900,
+  "threshold": 80,
+  "gate_timeout": 1800,
+  "worker_budget": {},
+  "simulate_limit": []
+ },
+ "nodes": {
+  "R0": {
+   "status": "ok",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "R0",
+    "depends_on": [],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/lib/rules.ts\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. export statusOf/ฟังก์ชันตาม R1–R4+G7 และตัวแปรโหมดบั๊กตามสัญญา. ฟังก์ชันรับ {conf_pct, desc_len, category, shortSide}. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [],
+   "planned": "yolo1",
+   "started": "2026-12-21T09:26:38+07:00",
+   "account": "yolo1",
+   "model": "opus",
+   "effort": "high",
+   "value": "I rewrote `web/lib/rules.ts` for Exam 4, and all of its rule boundary values match the spec in both modes. The project's own `npx tsc` and `npx vitest` couldn't run because `web/` has no node_modules. The existing tests (`rules.test.ts`, `bugmode.test.ts`) are also still Track A's and call `computeStatus({cola,fanta,sprite})`, so they will fail until they're rewritten.\n\n**What changed (only `web/lib/rules.ts`):**\n- **R1–R4 + G7:** replaced the bottle-count logic with `classifyItemStatus({conf_pct, desc_len, category, shortSide})`. R4 is checked first (INVALID). R1 gives OK at ≥80, WARN at 50–79, ALERT below 50. R2 (L<20 or L>200) and R3 (category \"Personal Care\") each raise the result to at least WARN.\n  - R3 is matched after trim and ignoring case.\n  - If `shortSide` is missing or not a number, the item is INVALID rather than passing.\n- **Bug mode:** a single variable `BUG_MODE`, read once from `process.env.BUG_MODE === '1'`, flips exactly three boundaries, written the same way as BUGS-SECRET:\n  - R1: `conf_pct > 80` instead of `>= 80`\n  - R4: `shortSide <= 50` instead of `< 50`\n  - G6: `P+n < 200` instead of `<= 200`\n- **G10:** `RED_BELOW_TENTHS` changed from 600 to 750 (red when the OK rate is below 75.0).\n- G1–G5, G8, G9 and `bangkokDate` are unchanged.\n\n**Checks I ran:** I type-checked the file on its own with the tsc from coolercheck (`--strict`), which passed. I then ran a script covering every TC case in spec §9:\n- **BUG_MODE=0:** R1 `f49..f81` = ALERT, WARN, WARN, WARN, OK, OK · R2 `d19..d201` = WARN, OK, OK, OK, OK, WARN · R3 P/A/C/F = WARN, OK, OK, OK · R4 S=49/50/51 = INVALID, OK, OK · TC-PRI `kP_f40` = ALERT · G6 at 199/200/201 = accepted, accepted, rejected · `isRed(749)` is true and `isRed(750)` is false.\n- **BUG_MODE=1:** only conf=80 (now WARN), S=50 (now INVALID) and P+n=200 (now rejected with 429) change. Neighbouring values stay correct.\n\n**What other files need to know:**\n- `web/lib/dispatcher.ts:287` still calls `computeStatus(a)` with the Track A answer and writes the `cola/fanta/sprite` columns. It must change to `computeStatus({ ...answer, shortSide: item.short_side_px })` and store `category, gender, colour, conf_pct, desc_len`.\n- `web/tests/rules.test.ts` and `bugmode.test.ts` need rewriting to the new signature.",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R0.md",
+   "ended": "2026-12-21T09:27:57+07:00",
+   "duration_s": 79.0,
+   "review": null
+  },
+  "R1": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R1",
+    "depends_on": [
+     "R0"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/tests/rules.test.ts\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. ครอบตารางค่าขอบและ TC-R1..R4 TC-PRI TC-MOCK ของ spec §5 §9. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R0"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:27:57+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "ปรับ [rules.test.ts](/workspace/plans/shopsnap/app/web/tests/rules.test.ts) จากตรรกะนับเครื่องดื่มเป็น ShopSnap โดยเพิ่มตารางขอบเขต R1–R4, กรณี priority TC-PRI และค่าเริ่มต้น TC-MOCK พร้อมคงชุดทดสอบ G เดิมไว้\n\nตรวจด้วย `npx vitest run tests/rules.test.ts` แล้ว แต่รันไม่ผ่านเพราะโปรเจ็กต์ไม่มี `vitest/config` ติดตั้งอยู่ ส่วน `git diff --check` ตรวจไม่ได้ เพราะโฟลเดอร์นี้ไม่ใช่ Git repository\n\nสัญญาที่ทดสอบอ้างอิง: `computeStatus` รับ `{category, conf_pct, desc_len, shortSide}`; ผลลัพธ์เป็น `OK | WARN | ALERT | INVALID`. ข้อมูล DB ที่เกี่ยวข้องใช้ `image_short_side`, `category`, `gender`, `colour`, `conf_pct`, `desc_len`.",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R1.md",
+   "ended": "2026-12-21T09:28:54+07:00",
+   "duration_s": 57.3,
+   "review": null
+  },
+  "R2": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R2",
+    "depends_on": [
+     "R0"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/tests/bugmode.test.ts\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. ตรวจว่า BUG_MODE=1 ผิดเฉพาะ R1(80) R4(50) และตัวแปรโหมดอยู่ใน rules.ts เท่านั้น (ดูเทสต์ single-source.test.ts ที่มี). ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R0"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:27:57+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "ปรับ [bugmode.test.ts](/workspace/plans/shopsnap/app/web/tests/bugmode.test.ts) เป็นกติกา ShopSnap: ทดสอบ R1 ที่ conf 80 และ R4 ที่ short side 50 ใน `BUG_MODE=1` พร้อมตรวจว่า G6 ที่ยอด 200 ยังรับได้ และ R2, R3, G7 กับกติกากลางยังทำงานตามเดิม\n\n**ผลตรวจ:** Vitest รันไม่ได้เพราะ `web` ไม่มี dependency `vitest/config` และ `tsc` รันไม่ได้เพราะไม่มี TypeScript compiler ติดตั้งในโฟลเดอร์นี้ ส่วน `pytest` ของ mock-ai ล้ม 16 เคสเพราะชุดทดสอบเดิมเรียก endpoint Track A `/v1/count` ซึ่งตอบ 404 งานนี้แก้เฉพาะไฟล์ทดสอบที่ระบุ ส่วนการค้นหา `BUG_MODE` พบตัวแปรใน `rules.ts` และการอ้างชื่อในไฟล์ทดสอบเท่านั้น\n\n**สัญญาที่เกี่ยวข้อง:** `classifyItemStatus` และ alias `computeStatus`/`statusOf` รับ `{conf_pct, desc_len, category, shortSide}` และคืนสถานะ `OK | WARN | ALERT | INVALID`; DB ใช้ `image_short_side`, `category`, `gender`, `colour`, `conf_pct`, `desc_len`, `raw_text`",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R2.md",
+   "ended": "2026-12-21T09:29:04+07:00",
+   "duration_s": 67.5,
+   "review": null
+  },
+  "R3": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R3",
+    "depends_on": [],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/db/schema.sql\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. คอลัมน์ผลของ item: category gender colour conf_pct desc_len image_short_side status raw_text + คอลัมน์ที่ dispatcher/override/report ใช้เดิม คงตารางอื่นไว้. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:26:38+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "แก้เฉพาะ [web/db/schema.sql](/workspace/plans/shopsnap/app/web/db/schema.sql): เพิ่ม `image_short_side` แบบ `NOT NULL` และแทน `cola/fanta/sprite` ด้วย `category`, `gender`, `colour`, `conf_pct`, `desc_len`, `raw_text` โดยคง `raw` และคอลัมน์อื่นที่ dispatcher, override และรายงานใช้อยู่\n\nตรวจ `npx tsc --noEmit` แล้ว แต่ไม่ผ่านเพราะใน `web` ไม่มี TypeScript compiler ที่ติดตั้งไว้ (`npx` แจ้งว่าไม่ใช่คำสั่ง `tsc`) จึงยังไม่ได้ยืนยันการรัน schema กับ PostgreSQL\n\nสัญญาสำหรับโค้ดที่เขียนผลลง `items`: `image_short_side` ต้องมีค่ามากกว่า 0; `conf_pct` รับ 0–100 และ `desc_len` รับ 0–2000 ทั้งสามฟิลด์ผลข้อความ (`category`, `gender`, `colour`) และ `raw_text` เว้นเป็น `NULL` ได้ เช่นเมื่อผล AI แปลงไม่ได้",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R3.md",
+   "ended": "2026-12-21T09:27:17+07:00",
+   "duration_s": 39.3,
+   "review": null
+  },
+  "R4": {
+   "status": "ok",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "R4",
+    "depends_on": [
+     "R0",
+     "R3"
+    ],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/lib/dispatcher.ts\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. เปลี่ยนการเรียก upstream เป็น chat/completions พร้อม logprobs, คำนวณ conf_pct จาก logprob ของ token ค่า category, parse JSON, ใช้ rules.ts คิดสถานะ, G5 ลองซ้ำ 3, G4 4:1 เดิม. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R0",
+    "R3"
+   ],
+   "planned": "yolo2",
+   "started": "2026-12-21T09:27:57+07:00",
+   "account": "yolo2",
+   "model": "opus",
+   "effort": "high",
+   "value": "I rewrote `web/lib/dispatcher.ts` for problem 4 and it works against mock-ai, but I couldn't run the project's own tests. `web/` has no node_modules, so `npx tsc` and `vitest` don't run. Instead I type-checked the file in strict mode using TypeScript from coolercheck and tested its logic directly. It was the only file I changed. Scratch files are in `/tmp/r4chk`.\n\n**What changed**\n- **Upstream call:** it now does `POST {AI_BASE_URL}/v1/chat/completions` with JSON and `Bearer AI_API_KEY`. The body follows DESIGN §2.2: model from `AI_MODEL` (default `shopsnap-vlm`), temperature 0, `max_tokens` 160, logprobs on with `top_logprobs` 1. The image goes in as a base64 data URL, with PNG or JPEG detected from the file's first bytes. Headers are `X-Item-Id`, `X-Item-Filename` (URL-encoded) and `X-Item-Attempt`.\n- **System prompt:** the default lists the category and gender labels from the dataset. `AI_SYSTEM_PROMPT` can replace it. I couldn't find a `labels.json`, so I picked the label lists myself.\n- **`parseAnswer(body)`:** it parses `choices[0].message.content` as JSON and requires category, gender, colour and description to be strings, trimmed. If that fails, or the logprobs are missing, or the category value isn't found in the tokens, it returns `null`. That counts as a failed attempt (G5: up to 3 tries, then `ERROR`).\n- **`confFromLogprobs()`:** follows DESIGN §2.4. It sums the logprobs of the tokens that cover the category value, then takes `floor(exp(sum)×100 + 1e-9)` clamped to 0–100.\n- **`desc_len`:** the number of characters in the trimmed description, capped at 2000. Without the cap, a longer description would break the DB constraint (0–2000) and leave the item stuck.\n- **Status:** worked out by `classifyItemStatus({conf_pct, desc_len, category, shortSide})`, where `shortSide` comes from `items.image_short_side`. G4 4:1 ordering, the reaper and the pause handling are unchanged from track A.\n\n**Results**\n- **Type check:** strict `tsc` on `dispatcher.ts` with `rules.ts` and `db.ts`: 0 errors.\n- **`parseAnswer` against mock-ai's real output:** 40 cases (f = 0, 1, 49, 50, 79, 80, 99, 100 × 4 categories × several lengths, including 0, 19, 201 and 2500). `conf_pct`, `category` and `desc_len` were correct in all 40.\n- **DESIGN example:** the multi-token \"App\"+\"arel\" case gives 95, matching the hand calculation. Content that isn't JSON, or a response with no logprobs, gives `null`.\n- **Live mock-ai over HTTP:** `kP_f62_d14` gave 62 / 14 / Personal Care. `fail2` returned 500 on attempt 1 and 200 on attempt 3. `poison` returned 500 and a wrong key returned 401. A file named `x.png` fell back to the default `kA_f90_d100`.\n- **Rules:** with f80, S=49 gives INVALID and S=50 gives OK. With `BUG_MODE=1`, f80 gives WARN and S=50 gives INVALID, as intended.\n- **mock-ai pytest:** 27 passed, 1 failed. That failure is a mock-ai issue, not this file (details below).\n\n**Contract for other files**\n- **Exports:** `start`, `stop`, `claim`, `processItem`, `reap`, `lastUpstream`, `parseAnswer`, `confFromLogprobs` and `buildChatRequest`. Types: `ClaimedItem` (now includes `shortSide`), `Answer`, `RawAnswer`, `Parsed` and `LogprobToken`.\n- **`parseAnswer` now returns `{answer, raw}`**, not the bare answer it returned in track A.\n- **Columns written to `items`:** `category`, `gender`, `colour`, `conf_pct`, `desc_len`, `raw_text`, plus `raw` as jsonb holding `{text, logprobs, completion_tokens, model}`. Columns read: `image_short_side`.\n- **`upstream`:** `attempts.upstream` keeps nginx's full string. `items.upstream` keeps only the last address, as track A did. DESIGN §2.3 says to keep the whole string, so this is a deliberate departure.",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R4.md",
+   "ended": "2026-12-21T09:30:21+07:00",
+   "duration_s": 143.8,
+   "review": null
+  },
+  "R5": {
+   "status": "ok",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R5",
+    "depends_on": [
+     "R3"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/app/api/submit/route.ts\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. รับไฟล์ แล้วอ่านขนาดภาพจริง (กว้าง/สูง จาก header JPG/PNG ด้วยโค้ดเองไม่ใช้ lib หนัก) เก็บด้านสั้นลง DB ตามสคีมา R3; ตรรกะ G1 G2 G3 G6 เดิมคงไว้. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R3"
+   ],
+   "planned": "yolo1",
+   "started": "2026-12-21T09:27:18+07:00",
+   "account": "yolo1",
+   "model": "sonnet",
+   "effort": "medium",
+   "value": "แก้ `web/app/api/submit/route.ts` แล้ว ตรวจด้วย tsc และ vitest ไม่ได้ เพราะ `web/` ไม่มี node_modules (`npx tsc` ใช้ไม่ได้) จึงทดสอบแค่ฟังก์ชันอ่านขนาดภาพ โดยดึงมารันแยกกับ node ได้ PNG 640×50 → 50, JPG 640×480 → 480 และข้อมูลที่ไม่ใช่ภาพ → null ส่วนทั้งไฟล์ route ยังไม่ได้ลองรันกับ DB\n\n**สิ่งที่เปลี่ยน**\n- เพิ่ม `export function imageShortSide(buf: Buffer): number | null` อ่านกว้าง/สูงจาก header ของไฟล์ด้วยโค้ดเอง\n  - PNG อ่านจาก IHDR\n  - JPG ไล่ marker หา SOFn\n- หลังผ่าน G1–G3 ระบบอ่านด้านสั้นของทุกรูป (ทั้งโหมด real และ mock) แล้วบันทึกลงคอลัมน์ `items.image_short_side` (NOT NULL) ตอน INSERT\n- ถ้าอ่านขนาดไม่ได้ (ไม่ใช่ JPG/PNG จริง) จะตอบ 422 `{error, code:'G2'}` ก่อนเขียน DB ซึ่งกำหนดขึ้นเองเพราะโจทย์ไม่ได้ระบุ เพราะคอลัมน์ NOT NULL\n- ตรรกะ G1 G2 G3 G6, advisory lock, `batches` และ `item_blobs` คงเดิม และ export ที่ใช้ภายนอกยังเหมือนเดิม (`POST`, `runtime`, `dynamic`)\n\n**สิ่งที่ไฟล์อื่นต้องรู้**\n- ไฟล์ mock ต้องเป็น JPG/PNG จริงที่มี header ถูกต้อง เช่น สคริปต์ที่สร้างข้อมูลทดสอบหรือ seed ถ้าส่งไบต์เปล่า/ปลอมจะโดน 422\n- S=50 ต้องมีไฟล์ภาพกว้างหรือสูงด้านสั้น 50 พิกเซลจริง\n- `dispatcher.ts` ต้องอ่าน `items.image_short_side` แล้วส่งเป็น `shortSide` ให้ `classifyItemStatus` ด้วย",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R5.md",
+   "ended": "2026-12-21T09:27:48+07:00",
+   "duration_s": 30.6,
+   "review": null
+  },
+  "R6": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R6",
+    "depends_on": [
+     "R3"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/app/api/results/route.ts\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. ส่งฟิลด์ผลของข้อ 4 แทนของ A. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R3"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:27:18+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "แก้เฉพาะ [route.ts](/workspace/plans/shopsnap/app/web/app/api/results/route.ts) ให้ query คอลัมน์ ShopSnap และส่งฟิลด์ `imageShortSide`, `category`, `gender`, `colour`, `confPct`, `descLen` แทน `cola/fanta/sprite` โดยคง export `GET`, การกรองสิทธิ์ และรูปแบบ `{ rows }` ไว้\n\n**ตรวจ:** `npx tsc --noEmit` รันไม่สำเร็จ เพราะโปรเจกต์ไม่มี TypeScript compiler ติดตั้งให้ `npx` ใช้ ส่วน `git diff` ตรวจไม่ได้เพราะโฟลเดอร์นี้ไม่ใช่ Git repository\n\n**สัญญาสำหรับไฟล์อื่น:** query ใช้คอลัมน์ DB `image_short_side`, `category`, `gender`, `colour`, `conf_pct`, `desc_len`; API ส่งเป็น camelCase ตามรายการข้างต้น โดยฟิลด์คำตอบยกเว้น `imageShortSide` เป็น `null` ได้เมื่อยังไม่มีผล ส่วน SSR ใน `results/page.tsx` และ `ResultsTable` ยังใช้ฟิลด์เดิม จึงต้องปรับแยกต่างหากให้ตรงกับ response นี้",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R6.md",
+   "ended": "2026-12-21T09:27:59+07:00",
+   "duration_s": 41.3,
+   "review": null
+  },
+  "R7": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R7",
+    "depends_on": [
+     "R3"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/app/api/report/csv/route.ts\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. CSV รายงานตาม G9–G11 ของข้อ 4 (ดู DESIGN/REQUIREMENTS) คอลัมน์ผลเปลี่ยนตามข้อ 4. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R3"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:27:18+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "อัปเดตเฉพาะ [route.ts](/workspace/plans/shopsnap/app/web/app/api/report/csv/route.ts:9) โดยระบุสัญญารายงาน G11 ที่ใช้กับ ShopSnap ให้ชัดเจน โค้ดเดิมเรียก `loadReport` และ `toCsv` ซึ่งสร้างข้อมูลสรุปตามสถานะสุดท้ายหลัง override อยู่แล้ว\n\nสัญญา CSV คือ `date,unit,total,ok,warn,alert,invalid,error,ok_rate` แถวละหนึ่งหน่วย; `ok_rate` ใช้ค่าปัดเศษเดียวกับหน้ารายงาน หรือ `NA` เมื่อไม่มีตัวหาร\n\nผลตรวจ: `tsc` และ Vitest รันไม่ได้เพราะ dependencies ของเว็บยังติดตั้งไม่ครบ ส่วน `pytest` พบ 16 ล้มเหลวจากชุดทดสอบ mock เก่าที่เรียก `/v1/count` และคาดหวังผลนับขวดของแทร็ก A; ผ่าน 1 รายการ",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R7.md",
+   "ended": "2026-12-21T09:28:01+07:00",
+   "duration_s": 43.4,
+   "review": null
+  },
+  "R8": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R8",
+    "depends_on": [
+     "R6"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/components/ResultsTable.tsx\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. แสดงคอลัมน์ category gender colour conf_pct desc_len status โดยคง data-testid/data-* เดิมให้ smoke_test ใช้ได้ (เพิ่มอันใหม่ได้). ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R6"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:28:00+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "ปรับ [ResultsTable.tsx](/workspace/plans/shopsnap/app/web/components/ResultsTable.tsx) ให้แสดงคอลัมน์ `category`, `gender`, `colour`, `conf_pct`, `desc_len` และเพิ่ม `data-*` สำหรับฟิลด์เหล่านี้ โดยคง default export, `ResultRow` และ test hooks เดิมไว้ รองรับค่า `null` เป็น `—` และยังรับ shape เก่าจาก SSR ได้ชั่วคราว\n\nตรวจ `npx tsc --noEmit` แล้ว แต่ไม่ผ่านเพราะโปรเจกต์ไม่มี dependencies/types ของ Next, React และ Node ในสภาพแวดล้อมนี้ จึงยังยืนยัน type-check รวมไม่ได้ มี error อื่นในไฟล์ที่ไม่ได้แก้ด้วย",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R8.md",
+   "ended": "2026-12-21T09:28:40+07:00",
+   "duration_s": 40.4,
+   "review": null
+  },
+  "R9": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "R9",
+    "depends_on": [
+     "R6",
+     "R8"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/app/results/page.tsx\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. ปรับให้เข้ากับคอมโพเนนต์/ข้อมูลใหม่ ไม่ต้องเปลี่ยนสิทธิ์. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R6",
+    "R8"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:28:41+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "แก้เฉพาะ [web/app/results/page.tsx](/workspace/plans/shopsnap/app/web/app/results/page.tsx) ให้ SSR อ่านคอลัมน์ ShopSnap และส่งฟิลด์ `imageShortSide`, `category`, `gender`, `colour`, `confPct`, `descLen` ให้ `ResultsTable` โดยคง export และการตรวจสิทธิ์เดิมไว้\n\nตรวจแล้ว: `web/node_modules` ไม่มี จึงใช้ TypeScript compiler จากโปรเจกต์ CoolerCheck แทน แต่ typecheck ไม่ผ่านเพราะ dependencies ของ Next.js/React/Node/Vitest ขาด และพบข้อผิดพลาดเดิมใน `dispatcher.ts` กับไฟล์อื่นด้วย ไม่พบข้อความผิดพลาดที่ชี้ไปยัง `results/page.tsx` ในผลที่ได้",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/R9.md",
+   "ended": "2026-12-21T09:29:19+07:00",
+   "duration_s": 37.5,
+   "review": null
+  },
+  "M0": {
+   "status": "ok",
+   "spec": "yolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 3,
+   "spec_node": {
+    "id": "M0",
+    "depends_on": [],
+    "difficulty": 3,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "yolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ mock-ai/app.py\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. FastAPI mock: /v1/chat/completions + /v1/models + Bearer + พาร์สชื่อไฟล์จากภาพ? (ภาพมาเป็น base64 — ให้ถอดชื่อไฟล์จากฟิลด์ที่ web ส่งมา เช่น metadata/ชื่อไฟล์ใน content ส่วน text; ตกลงรูปแบบนี้กับ dispatcher.ts โดยอ่านไฟล์นั้นและเขียนสัญญาในสรุป: แนะนำให้ web ใส่ชื่อไฟล์ใน header X-Filename หรือใน text ของ user message). คงพฤติกรรม fail2/poison/delay/SERVER_ID เดิม. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [],
+   "planned": "yolo2",
+   "started": "2026-12-21T09:26:38+07:00",
+   "account": "yolo2",
+   "model": "opus",
+   "effort": "high",
+   "value": "I rewrote `mock-ai/app.py` for task 4, and it was the only file I changed. A temporary test suite of 435 checks passes against it. The old `mock-ai/test_mock.py` now fails 16 of 17 tests, because it still calls the removed `/v1/count` endpoint and was outside my scope. The mock is not wired up end to end yet: `web/lib/dispatcher.ts` still sends multipart to `/v1/count` and must be switched over.\n\n**What changed**\n- **Endpoints:** `POST /v1/chat/completions` and `GET /v1/models` both require `Authorization: Bearer <AI_API_KEY>`; a missing or wrong key gets 401. `GET /health` needs no key. The old `/v1/count` is gone.\n- **Mock results:** follows DESIGN §2.5.\n  - The filename is URI-decoded, then the directory and extension are stripped.\n  - Rules apply in order: `poison` always returns 500. `fail2` returns 500 on attempts 1 and 2, then succeeds. A name matching `^k([ACFP])_f(\\d{1,3})_d(\\d{1,4})` with f ≤ 100 uses those values. Anything else gets `kA_f90_d100`.\n  - gender is always `Unisex` and colour is always `Black`. The description is exactly L characters: it starts with a letter and ends with `.`, so trimming doesn't shorten it.\n- **Confidence (logprobs):** the first token of the category value has logprob ln((f+0.5)/100), or 0.0 when f = 100. Every other token is 0.0, so `floor(exp(sum) × 100)` gives exactly f. Joining all the tokens reproduces `content` exactly.\n- **Kept from track A:** `MOCK_DELAY_MS` delay, `SERVER_ID` (now also returned as a top-level `server` field), and the `poison`/`fail2` behaviour.\n\n**Test results**\n- Temporary suite (in `/tmp/m0chk`, not in the repo): 435 passed. It reimplements the web's DESIGN §2.4 parser and checks:\n  - conf_pct for every f from 0 to 100 in all 4 categories;\n  - description length L at the boundaries 0, 1, 2, 19, 20, 21, 199, 200, 201, 2000 and 9999;\n  - `shirt.jpg`, `_a` suffixes, `f101`, lowercase names, missing filename and URI-encoded paths all resolve as expected;\n  - `poison`, `fail2`, 401 handling, `/v1/models`, `/health`, the `usage` field and the delay.\n- `py_compile`: passed.\n- I didn't run `tsc` or `vitest`, since no TypeScript changed.\n\n**What `dispatcher.ts` has to send (per DESIGN §2.2)**\n- `POST {AI_BASE_URL}/v1/chat/completions` with a JSON body (`Content-Type: application/json`), not multipart.\n- Headers:\n  - `Authorization: Bearer …`\n  - `X-Item-Id: <uuid>`\n  - `X-Item-Filename: encodeURIComponent(filename)`\n  - `X-Item-Attempt: 1|2|3`. The mock still accepts the old `X-Attempt` header as a fallback. If neither is sent, it counts attempts per `X-Item-Id`, but only within one server, so the web should always send the header.\n- If `X-Item-Filename` is missing, the mock looks for `filename: <name>` in the text of the user message. That's only a fallback; the header is the main channel.\n- Response: `choices[0].message.content` is a JSON string with keys in the order category, gender, colour, description, formatted with `\", \"` and `\": \"` separators. `choices[0].logprobs.content` is a list of `{token, logprob, top_logprobs}`. `usage.completion_tokens` equals the number of tokens.\n- Errors look like `{\"error\":{\"message\",\"type\",\"code\"},\"server\"}`. The dispatcher only needs to look at the HTTP status code.\n- `model` echoes the request body's `model`, falling back to the `AI_MODEL` env var, then `shopsnap-vlm`. Compose doesn't pass `AI_MODEL` to mock-ai, so it ends up as `shopsnap-vlm`.",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/M0.md",
+   "ended": "2026-12-21T09:28:15+07:00",
+   "duration_s": 97.2,
+   "review": null
+  },
+  "M1": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "M1",
+    "depends_on": [
+     "M0"
+    ],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ mock-ai/test_mock.py\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. ทดสอบ filename → JSON/logprobs/conf_pct ตามตาราง spec §5 และ 401. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "M0"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:28:15+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "ปรับ [mock-ai/test_mock.py](/workspace/plans/shopsnap/app/mock-ai/test_mock.py) จาก `/v1/count` เป็นชุดทดสอบ OpenAI Chat Completions ของ ShopSnap ครอบคลุมหมวด A/C/F/P, ความยาว description, การคำนวณ `conf_pct` จาก logprobs, fallback ชื่อไฟล์, fail2/poison, `/v1/models` และการตรวจ Bearer key\n\nตรวจด้วย `python3 -m pytest -q test_mock.py` ได้ **27 passed**. ไม่ได้รัน tsc/vitest เพราะงานนี้แก้เฉพาะชุดทดสอบ Python\n\nสัญญาที่ทดสอบ: คำตอบ JSON เรียง `category`, `gender`, `colour`, `description`; ฟิลด์ผลที่เว็บสร้างต่อคือ `category`, `gender`, `colour`, `conf_pct`, `desc_len` และคอลัมน์ภาพ `image_short_side`. Mock ใช้ `X-Item-Filename`, `X-Item-Attempt` และ `X-Item-Id`; ไม่ได้เปลี่ยน export หรือโค้ดแอป",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/M1.md",
+   "ended": "2026-12-21T09:30:23+07:00",
+   "duration_s": 127.8,
+   "review": null
+  },
+  "N0": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 2,
+   "spec_node": {
+    "id": "N0",
+    "depends_on": [],
+    "difficulty": 2,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ nginx/nginx.conf.template\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. ปรับ location จาก /v1/count เป็น /v1/chat/completions และ /v1/models (least_conn failover log_format hw เดิม ลงท้าย |hw-75b-7fhuqx). ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:26:38+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "medium",
+   "value": "แก้เฉพาะ [nginx/nginx.conf.template](/workspace/plans/shopsnap/app/nginx/nginx.conf.template): เพิ่ม location สำหรับ `/v1/chat/completions` และ `/v1/models` ที่ใช้ pool เดียวกันแบบ `least_conn` พร้อมคง failover, ตรวจ Bearer key และรูปแบบ log ที่ลงท้าย `hw-75b-7fhuqx`.\n\nตรวจดูแล้วทั้งสอง endpoint ใช้ upstream `mock-ai-0:8101` และ `mock-ai-1:8201`; ยังพบว่า dispatcher และ mock-ai ในโค้ดปัจจุบันใช้ `/v1/count` จึงยังไม่ตรงสัญญาใหม่ของข้อ 4. ตรวจ syntax ด้วย `nginx -t` ไม่ได้ เพราะ environment นี้ไม่มี nginx binary. ไม่ได้รัน TypeScript หรือ pytest เพราะงานนี้จำกัดการเปลี่ยนแปลงไว้ที่ไฟล์ nginx และการตรวจเหล่านั้นไม่ตรวจคอนฟิกนี้โดยตรง.\n\nสัญญาที่เกี่ยวข้อง: ไฟล์นี้ไม่เพิ่ม export หรือคอลัมน์ DB; รักษา headers `X-Request-Id` และ `X-Upstream` สำหรับผู้เรียกไว้",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/N0.md",
+   "ended": "2026-12-21T09:27:15+07:00",
+   "duration_s": 37.7,
+   "review": null
+  },
+  "N1": {
+   "status": "ok",
+   "spec": "cyolo",
+   "kind": null,
+   "type": "task",
+   "pinned": false,
+   "difficulty": 1,
+   "spec_node": {
+    "id": "N1",
+    "depends_on": [
+     "R4"
+    ],
+    "difficulty": 1,
+    "cwd": "/workspace/plans/shopsnap/app",
+    "timeout": 1500,
+    "account": "cyolo",
+    "type": "task",
+    "board": true,
+    "prompt": "เป้าหมายรวม: ระบบ ShopSnap (โจทย์ข้อ 4 · แทร็ก B · เลขผู้สอบ 75 · ป้ายเครื่อง/tag hw-75b-7fhuqx · nonce 7fhuqxvpywzk · SEED 3656741202) เว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง (docker compose web/db/nginx/mock-ai-0/mock-ai-1 พอร์ต 3430). โค้ดอยู่ใน /workspace/plans/shopsnap/app (cwd). ไฟล์ส่วนใหญ่ถูกคัดลอกมาจากแทร็ก A (CoolerCheck ตัวนับขวด) ที่ผ่านการทดสอบแล้ว: ชื่อ/ป้าย/nonce เปลี่ยนเป็นของ ShopSnap แล้ว แต่ตรรกะเฉพาะข้อยังเป็นของ A ต้องปรับเป็นโจทย์ข้อ 4. กติกากลาง G1–G12 (ส่งชุด 1–30 รูป · ด่วน ≤5 · jpg/png ≤5242880 ไบต์ · G4 4:1 · G5 ลองซ้ำ 3 · G6 ค้าง ≤200 + 429 Retry-After 60s/8 รายการ · G7 INVALID>ALERT>WARN>OK · G8 override เหตุผล ≥10 · G9–G11 รายงาน · G12 สิทธิ์) เหมือนกับ A ไม่ต้องแก้ตรรกะ.\nสิ่งที่ต่างของข้อ 4 (สัญญากลาง):\n- ภาพสินค้า 1 รูป → เรียก AI ด้วย POST {AI_BASE_URL}/v1/chat/completions + Authorization: Bearer <AI_API_KEY> (ไม่มี/ผิด → 401) แบบ OpenAI chat: messages มีภาพ base64 (data URL) + system prompt, max_tokens 160, temperature 0, logprobs true, top_logprobs 1. คำตอบ choices[0].message.content = JSON 1 ก้อนลำดับช่อง {\"category\",\"gender\",\"colour\",\"description\"} และ choices[0].logprobs.content = [{token,logprob}...] ของทั้งข้อความ. conf_pct = floor(exp(ผลรวม logprob ของ token ที่ประกอบเป็นค่าของช่อง category) × 100) (0–100). usage.completion_tokens มีด้วย. ห้ามให้โมเดลพิมพ์ความมั่นใจเอง. GET /v1/models ตรวจ upstream.\n- answer ที่เก็บ/แสดง: {category, gender, colour, conf_pct (int 0–100), desc_len (จำนวนตัวอักษร description หลัง trim, 0–2000)}. JSON แปลงไม่ได้ → answer = null และรายการ ERROR ตาม G5 (ลองซ้ำ ≤3).\n- S = ด้านสั้นของภาพที่อัปโหลด (พิกเซล) อ่านจากไฟล์จริง (header JPG/PNG ฝั่ง web ตอนรับไฟล์ ทั้งโหมดจริงและจำลอง) เก็บเป็นคอลัมน์ใน DB.\n- กติกา R1: conf_pct ≥80 OK · 50–79 WARN · <50 ALERT. R2: L=desc_len <20 หรือ >200 → อย่างน้อย WARN. R3: category = \"Personal Care\" → อย่างน้อย WARN. R4: S<50 → INVALID. รวมด้วย G7. เกณฑ์สีแดงรายงาน (G10): อัตราปกติ < 75.0.\n- โหมดจำลอง (AI_MODE=mock): ชื่อไฟล์ k<หมวด>_f<conf_pct>_d<L> (มีต่อท้ายได้ เช่น kA_f90_d100_a.jpg) · หมวด A=Apparel C=Accessories F=Footwear P=Personal Care · gender=Unisex · colour=Black · ชื่ออื่น = kA_f90_d100. mock-ai ต้องสร้างคำตอบ JSON + logprobs ที่ทำให้ conf_pct ตรงกับ f (เช่น token ของค่า category มี logprob รวม = ln(f/100) พอดีหรือแบบที่ floor แล้วได้ f) และ description ยาว L ตัวอักษร. คำสั่งพิเศษ fail2/poison ตามที่ A ทำให้ (ดูโค้ดเดิม) ให้คงไว้.\n- BUG_MODE=1 ผิด 3 กติกา: R1 (>=80 กลายเป็น >80 → conf 80 ได้ WARN) · R4 (<50 กลายเป็น <=50 → S=50 ได้ INVALID) · G6 (P+n<=200 เป็น <200 → 200 ถูกปฏิเสธ). ตัวแปรโหมดอยู่ใน lib/rules.ts ไฟล์เดียวเท่านั้น.\nเอกสารอ้างอิง (อ่านอย่างเดียว): /workspace/plans/shopsnap/ref/spec/README.md (โจทย์กลาง) · ref/spec/04_shopsnap.md (โจทย์ข้อ 4 โดยเฉพาะ §4–§5 §9) · ref/docs/DESIGN.md REQUIREMENTS.md TEST-DATA.md BUGS-SECRET.md USER-STORIES.md · ref/example_b (ตัวอย่างงานผู้สอน) · ref/lab2 lab3 lab7 (โค้ด VLM/QLoRA/serving อ้างอิง). ห้ามใส่ key/token/รหัสผ่านจริง ห้ามแตะไฟล์อื่นนอกจากที่ระบุ.\n\n=== งานย่อย ===\nแก้/เขียน \"เฉพาะไฟล์ web/scripts/smoke-dispatch.sh\" ไฟล์เดียว (path สัมพัทธ์กับ app/). ไฟล์นี้มีอยู่แล้วจากแทร็ก A (ถ้าไม่มีให้สร้าง) ให้อ่านไฟล์เดิมก่อนและไฟล์ที่เกี่ยวข้อง (web/lib/*.ts, web/db/schema.sql, mock-ai/app.py ฯลฯ) แล้วปรับเป็นข้อ 4 โดยคงโครงสร้าง export/ชื่อฟังก์ชันที่ไฟล์อื่นเรียกใช้ไว้เท่าที่เป็นไปได้. ปรับให้เข้ากับ API ข้อ 4. ตรวจเท่าที่ทำได้ (เช่น cd web && npx tsc --noEmit / npx vitest run / python3 -m pytest) แล้วสรุปสั้น ๆ ว่าเปลี่ยนอะไร ผลตรวจจริง และสัญญา (export/คอลัมน์/ฟิลด์) ที่ไฟล์อื่นต้องรู้."
+   },
+   "depends_on": [
+    "R4"
+   ],
+   "planned": "cyolo1",
+   "started": "2026-12-21T09:30:21+07:00",
+   "account": "cyolo1",
+   "model": "gpt-6-luna",
+   "effort": "low",
+   "value": "ปรับเฉพาะ [smoke-dispatch.sh](/workspace/plans/shopsnap/app/web/scripts/smoke-dispatch.sh): เปลี่ยนชื่อไฟล์ทดสอบ G5 เป็นรูปแบบ ShopSnap `k<หมวด>_f<conf>_d<L>` และเพิ่มการตรวจค่าที่ dispatcher บันทึก (`category`, `gender`, `colour`, `conf_pct`, `desc_len`, `image_short_side`).\n\nตรวจ `bash -n` ผ่านแล้ว ส่วน smoke รันไม่สำเร็จเพราะบริการ `db` ไม่ได้ทำงานและเว็บพอร์ต 3430 เชื่อมต่อไม่ได้ จึงยังยืนยันผลทดสอบปลายทางไม่ได้\n\nสัญญาที่สคริปต์ตรวจ: ชื่อไฟล์ใช้กำหนดผล mock; ฐานข้อมูลเก็บ `image_short_side`, `category`, `gender`, `colour`, `conf_pct`, `desc_len`; รูปทดสอบเป็น JPEG จริง 1×1 พิกเซล",
+   "error": "",
+   "out": "/workspace/.agent-team/shopsnap-web/out/N1.md",
+   "ended": "2026-12-21T09:31:16+07:00",
+   "duration_s": 54.6,
+   "review": null
+  }
+ },
+ "accounts": {
+  "yolo1": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 6.2s",
+   "role": "ลูกทีม",
+   "stopped": false,
+   "quota": {
+    "account": "yolo1",
+    "as_of": "2026-12-21T09:26:29+07:00",
+    "source": "/usage",
+    "session_pct": 18,
+    "session_resets": "Dec 21, 12:50pm (Asia/Bangkok)",
+    "week_pct": 39,
+    "week_resets": "Dec 21, 5pm (Asia/Bangkok)"
+   }
+  },
+  "yolo2": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 4.1s",
+   "role": "ลูกทีม",
+   "stopped": false,
+   "quota": {
+    "account": "yolo2",
+    "as_of": "2026-12-21T09:26:34+07:00",
+    "source": "/usage",
+    "session_pct": 45,
+    "session_resets": "Dec 21, 12:50pm (Asia/Bangkok)",
+    "week_pct": 6,
+    "week_resets": "Dec 22, 12am (Asia/Bangkok)"
+   }
+  },
+  "cyolo1": {
+   "check": "ready",
+   "check_detail": "ตอบ OK ใน 5.8s",
+   "role": "ลูกทีม",
+   "stopped": false,
+   "quota": {
+    "account": "cyolo1",
+    "source": "sessions rollout",
+    "as_of": null,
+    "note": "ไม่มีข้อมูล (ยังไม่มี rollout ที่ไม่ใช่ ephemeral) ใช้ quota --refresh"
+   }
+  }
+ },
+ "running": [],
+ "switches": [],
+ "lead_history": [],
+ "events": [],
+ "leader": {},
+ "final": null,
+ "pool": [
+  "yolo1",
+  "yolo2",
+  "cyolo1"
+ ]
+}

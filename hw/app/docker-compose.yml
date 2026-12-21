@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shopsnap
+      POSTGRES_USER: shopsnap
+      POSTGRES_PASSWORD: shopsnap
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopsnap -d shopsnap"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    ports:
+      - "3430:3430"
+    env_file:
+      - .env
+    environment:
+      PORT: "3430"
+      HOSTNAME: 0.0.0.0
+      TZ: Asia/Bangkok
+      # ค่าจาก shell/.env ทับ env_file ได้: BUG_MODE=1 docker compose up -d web
+      BUG_MODE: "${BUG_MODE:-0}"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3430/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./logs:/var/log/nginx
+    environment:
+      AI_API_KEY: ${AI_API_KEY}
+      NGINX_ENVSUBST_FILTER: AI_API_KEY
+    expose:
+      - "8080"
+    depends_on:
+      mock-ai-0:
+        condition: service_started
+      mock-ai-1:
+        condition: service_started
+    restart: unless-stopped
+
+  mock-ai-0:
+    build: ./mock-ai
+    environment:
+      PORT: "8101"
+      SERVER_ID: mock-ai-0
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+      AI_API_KEY: ${AI_API_KEY:-mock-only-key}
+    expose:
+      - "8101"
+    restart: unless-stopped
+
+  mock-ai-1:
+    build: ./mock-ai
+    environment:
+      PORT: "8201"
+      SERVER_ID: mock-ai-1
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+      AI_API_KEY: ${AI_API_KEY:-mock-only-key}
+    expose:
+      - "8201"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
