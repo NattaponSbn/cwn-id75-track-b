@@ -1,0 +1,8 @@
+# Qwen3-VL LoRA training dependencies.
+# Qwen3-VL was added in Transformers 4.57.0; keep this compatible with the
+# model APIs used by the training script and avoid an unreviewed major upgrade.
+transformers>=4.57.0,<5
+peft>=0.17.0,<1
+datasets>=3.0.0,<5
+Pillow>=10.0.0,<13
+matplotlib>=3.8.0,<4

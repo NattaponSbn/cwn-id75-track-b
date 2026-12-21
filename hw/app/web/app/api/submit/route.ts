@@ -25,7 +25,7 @@ function isUrgent(v: FormDataEntryValue | null): boolean {
 
 // Short side (px) read straight from the JPG/PNG header — no image library.
 // Returns null when the bytes are not a readable JPG/PNG with positive dimensions.
-export function imageShortSide(b: Buffer): number | null {
+function imageShortSide(b: Buffer): number | null {
   let w = 0;
   let h = 0;
   if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(4) === 0x0d0a1a0a && b.toString('latin1', 12, 16) === 'IHDR') {

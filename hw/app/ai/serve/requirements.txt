@@ -1,0 +1,6 @@
+# ShopSnap Track B · Qwen3-VL OpenAI-compatible streaming server and clients.
+# Keep the serving stack pinned to a vLLM release with Qwen3-VL and LoRA support.
+vllm>=0.10.2,<0.12
+httpx>=0.27,<1
+aiohttp>=3.9,<4
+pytest>=8,<9
