@@ -1,0 +1,85 @@
+{
+  "tag": "hw-75b-7fhuqx",
+  "nonce": "7fhuqxvpywzk",
+  "seed": 3656741202,
+  "base_model": "Qwen/Qwen3-VL-2B-Instruct",
+  "method": "lora",
+  "train_seconds": 1620.9,
+  "best_epoch": 1.0,
+  "selected_checkpoint": "epoch-1",
+  "files": [
+    {
+      "name": "adapter.tar.gz",
+      "sha256": "d8c54bada38299e1a3f6734a553163416ee0c1ecc1081b6117407b98a0b68d0e",
+      "bytes": 64517486
+    }
+  ],
+  "adapter_files": [
+    {
+      "name": "README.md",
+      "sha256": "e28cde172755db5b3567f3a6acfb69141e28e11529207260c4969ee58e12e1ae",
+      "bytes": 5204
+    },
+    {
+      "name": "adapter_config.json",
+      "sha256": "44b4ad95c6f32de131c606179fa45f5b447d2307251e919a367a2e1a091504c5",
+      "bytes": 1206
+    },
+    {
+      "name": "adapter_model.safetensors",
+      "sha256": "be8c667d1f602d157c42bae8c76434b2f27946310119c38b95d973d8131e31eb",
+      "bytes": 69788264
+    }
+  ],
+  "created_utc": "2026-12-22T10:50:35.607Z",
+  "smoke": false,
+  "backend": "hf-qwen3vl-peft",
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "scope": "language model only"
+  },
+  "image_size": 448,
+  "max_tokens": 160,
+  "prompt_sha256": "5589508e8769a47eeeb40f7f87c70742a26bdea3fb0393116f15395a76afb9d6",
+  "val_metric_name": "acc_mean",
+  "best_val_metric": 89.2,
+  "best_val_loss": 0.4513525673472446,
+  "baseline_val_metric": null,
+  "baseline": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "adapter": null,
+    "served_model_name": "Qwen3-VL-2B-Instruct"
+  },
+  "serve": {
+    "served_model_name": "shopsnap",
+    "command": "ai/serve/serve_vllm.sh start both --adapter ~/hw/results/train/weights/adapter"
+  },
+  "evaluations": [
+    {
+      "epoch": 1.0,
+      "step": 500,
+      "val_loss": 0.4513525673472446,
+      "val_metric": 89.2,
+      "checkpoint": "epoch-1"
+    },
+    {
+      "epoch": 2.0,
+      "step": 1000,
+      "val_loss": 0.4151797552315763,
+      "val_metric": 87.5,
+      "checkpoint": "epoch-2"
+    }
+  ],
+  "stop_reason": "completed"
+}
