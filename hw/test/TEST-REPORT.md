@@ -253,3 +253,16 @@
 | TC-SRV-1 | สูตร Serving benchmark และ SLO | FR-24 · NFR-01 · NFR-02 · NFR-03 | Should | **BLOCKED** | 0.2 | `TC-SRV-1.gif` (130 KB) |
 | TC-BUG-1 | รันชุดทดสอบกับ `BUG_MODE=1` แบบไม่ดูเฉลย | BR-R1a · BR-R1b · BR-R2a · BR-R2b · BR-R | Must | **PASS** | 0.1 | `TC-BUG-1.gif` (75 KB) |
 | TC-BUG-2 | คืน `BUG_MODE=0` แล้วไม่มีผลบวกเท็จ | ทุก FR/BR ของชุด | Must | **PASS** | 0.2 | `TC-BUG-2.gif` (68 KB) |
+
+
+## 7. ผลรัน TC-QUAL / TC-SRV กับผลจริงจากเครื่องเช่า (22 ธ.ค. 2026)
+
+รันด้วย `SS_TRAIN_DIR=hw/results/train` และ `SS_SERVING_RAW=` (คลาย `loadgen_raw.jsonl.gz` ที่คัดลอกกลับ):
+
+| TC | ผล | หมายเหตุ |
+|---|---|---|
+| TC-QUAL-1 | **PASS** | สูตร acc_* |
+| TC-QUAL-2 | **PASS** (เดิม BLOCKED) | หลักฐานการเทรนสอดคล้องข้อกำหนดกับ `results/train/` จริง (หมายเหตุ: ตัวทดสอบนี้ไม่ได้ตรวจช่วง phase `train` 70.6 นาทีของ heartbeat ซึ่งเป็นเช็ก K5 ของ selfcheck และล้ม) |
+| TC-SRV-1 | **PASS** (เดิม BLOCKED ส่วน ข) | สูตร serving benchmark และ SLO กับ `loadgen_raw.jsonl` จริง |
+
+ผลรวมที่ปรับ: PASS 141 · FAIL 0 · BLOCKED 0 (ตัวเลขนี้นับจากการรันซ้ำเฉพาะ 2 ข้อนี้ ไม่ได้รันชุดเต็มใหม่ทั้งหมดหลังวัน GPU) · ข้อบกพร่องที่พบจากผลจริงอยู่ใน `results/serving/SERVING.md` และ DELIVERY หัวข้อ 6

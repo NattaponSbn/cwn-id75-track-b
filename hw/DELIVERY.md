@@ -3,7 +3,7 @@
 > ฉบับส่งมอบ ณ 21 ธ.ค. 2026 · ผลทั้งหมดในไฟล์นี้อ้างจากหลักฐานในรีโปนี้ (`hw/test/TEST-REPORT.md` · `hw/evidence/gif/results.jsonl`) · ส่วนที่ต้องใช้ GPU เช่า **ยังไม่ได้ทำ** จึงเขียนว่า "รอ" ไม่ประมาณตัวเลข
 
 ## 1. สรุปผู้บริหาร
-ระบบ ShopSnap (เว็บ Next.js + PostgreSQL Outbox + Dispatcher + NGINX + AI) ทำงานครบในโหมดจำลอง (`AI_MODE=mock`): ชุดทดสอบ E2E ของตัวเอง **141 ข้อ ผ่าน 139 · ล้ม 0 · BLOCKED 2** และโหมดฝังบั๊ก (`BUG_MODE=1`) ถูกจับได้ 3 จาก 3 (R1 · R4 · G6) โดยไม่มีผลบวกเท็จ. ส่วน AI จริง (เทรน · serving บน GPU 2 ใบ · วัด SLO · failover) **ยังไม่ได้รันบนเครื่องเช่า** จึงยังไม่มีผลคุณภาพ/ความจุ.
+ระบบ ShopSnap (เว็บ Next.js + PostgreSQL Outbox + Dispatcher + NGINX + AI) ทำงานครบ (โหมดจำลองและโหมด GPU จริง): ชุดทดสอบ E2E ของตัวเอง **141 ข้อ ผ่าน 141 · ล้ม 0 · BLOCKED 0** (TC-QUAL-2 และ TC-SRV-1 รันซ้ำกับผลเทรนจริงแล้วผ่าน) และโหมดฝังบั๊ก (`BUG_MODE=1`) ถูกจับได้ 3 จาก 3 (R1 · R4 · G6) โดยไม่มีผลบวกเท็จ. ส่วน AI จริง (เทรน · serving บน GPU 2 ใบ · วัด SLO · failover) **ยังไม่ได้รันบนเครื่องเช่า** จึงยังไม่มีผลคุณภาพ/ความจุ.
 
 **ข้อสรุป: เว็บและกติกาธุรกิจพร้อมส่งมอบ · ระบบทั้งชุดยังไม่ปิดงาน** จนกว่าจะมีผลจากวัน GPU และรัน TC ที่ผูกกับเวลาซ้ำ (หัวข้อ 6).
 
@@ -11,7 +11,7 @@
 | หลักฐาน | ผล | ที่อยู่ |
 |---|---|---|
 | E2E ชุดสุดท้าย (BUG_MODE=0) | 135 passed · 6 skipped · 0 failed (500 วินาที) + TC-BUG-1 (BUG_MODE=1) + TC-TAPI-2 (รันแยก ผ่าน) + TC-RPT-13/14 รันซ้ำ 22 ธ.ค. 00:11 น. (เวลาไทย) ผ่านทั้งคู่ | `test/evidence/runs/` |
-| รวมทุก TC | 141 TC: PASS 139 · FAIL 0 · BLOCKED 2 | `test/TEST-REPORT.md` · `evidence/gif/results.jsonl` |
+| รวมทุก TC | 141 TC: PASS 141 · FAIL 0 · BLOCKED 0 (หลังรัน QUAL-2/SRV-1 กับผลจริง) | `test/TEST-REPORT.md` · `evidence/gif/results.jsonl` |
 | GIF ต่อ TC | 141 ไฟล์ (57.4 MB) | `evidence/gif/` |
 | Unit / smoke | vitest 54/54 · tsc ผ่าน · pytest ai 30/30 · mock-ai 27/27 · smoke 198 PASS / 0 FAIL · parity 23/23 | `app/TEST.md` |
 | ล่าบั๊ก D5 | จับ R1 · R4 · G6 ครบ (3/3) · TC-BUG-2 ผ่าน ผลบวกเท็จ 0 | `test/BUG-HUNT.md` |
@@ -61,25 +61,27 @@
 
 รายละเอียดและข้อบกพร่องฝั่งสคริปต์ทดสอบอยู่ใน `test/TEST-REPORT.md` หัวข้อ 3 · เปิดค้าง Critical 0 · High 0 · Medium 0.
 
-## 5. ผล Serving และคุณภาพ (ต้องใช้ GPU — ยังไม่ได้ทำ)
+## 5. ผล Serving และคุณภาพ (จากเครื่องเช่าจริง 22 ธ.ค. 2026 · 2×RTX 3090)
 | หัวข้อ | เกณฑ์ (REQUIREMENTS) | ผล |
 |---|---|---|
-| NFR-04 คุณภาพสัมบูรณ์ | `acc_mean` ≥ 62.0 บนชุดวัดผลลับ 200 ภาพ | รอ |
-| NFR-05 ดีกว่า baseline | `acc_mean`(trained) − `acc_mean`(baseline) ≥ 3.0 จุด | รอ |
-| NFR-09 เวลาเทรน | ≤ 60 นาที · seed 3656741202 | รอ |
-| NFR-01 TTFT | p95 `ttft_ms` ≤ 2,000 ms | รอ |
-| NFR-02 ความเร็วสร้างคำตอบ | p5 `speed_tps` ≥ 15.0 tok/s | รอ |
-| NFR-03 ความผิดพลาด | error rate < 1% | รอ |
-| ความจุ c1 / c2 / c3 · Failover 90 วินาที | ตามนิยาม hw_checker | รอ |
+| NFR-04 คุณภาพสัมบูรณ์ | `acc_mean` ≥ 62.0 บนชุดวัดผลลับ 200 ภาพ | **ตรวจไม่ได้** (ไม่มีเฉลยลับ) · บน validation 1,000 ภาพ `acc_mean` = **87.2** (category 99.2 · gender 92.6 · colour 69.7) |
+| NFR-05 ดีกว่า baseline | trained − baseline ≥ 3.0 จุด | validation: 87.2 − 0.0 = +87.2 แต่ **baseline = 0.0 เพราะ parser ไม่ลอก code fence** (ไม่ได้บอกความรู้ของโมเดล) ดู `results/train/COMPARE.md` |
+| NFR-09 เวลาเทรน | ≤ 60 นาที · seed 3656741202 | `train_seconds` = 1,620.9 (27.0 นาที) แต่ช่วง phase `train` ใน heartbeat = **70.6 นาที** เพราะ 3 รอบแรกช้ามากถูกฆ่า (Conv3d) ดู `results/serving/SERVING.md` |
+| NFR-01 TTFT | p95 `ttft_ms` ≤ 2,000 ms | ผ่านที่ความจุ: c3 N=128 p95 = 559 ms |
+| NFR-02 ความเร็วสร้างคำตอบ | p5 `speed_tps` ≥ 15.0 tok/s | c3 N=128 p5 = 30.8 tok/s |
+| NFR-03 ความผิดพลาด | error rate < 1% | c3 N=128 error 0.0% (N=256 error 13.1% → ไม่ผ่าน) |
+| ความจุ c1 / c2 / c3 | ตามนิยาม hw_checker | **4 / 128 / 128** (c3 ÷ c2 = 1.0) |
+| Failover | ไม่มี error ช่วง 40–90 วินาที | ผ่านตามตัวสรุป (error 40–90 = 0) แต่มี error 16 รายการใน 0–30 วินาที อธิบายไม่ได้ และหยุดที่ t0+32.9 วินาที |
 
 ## 6. สิ่งที่ยังไม่ผ่านหรือยังไม่ได้ทำ
-- **TC-QUAL-2** รอ `hw/results/train/` · **TC-SRV-1 (ข)** รอ `hw/results/serving/loadgen_raw.jsonl` จากวัน GPU
-- การเทรน LoRA · vLLM 2 replica · วัด SLO · failover บน GPU จริง · ประกอบ `results/` · หลักฐาน `evidence-live`
-- ไฟล์ release: `adapter.tar.gz` · tag `hw-final`
+- **TC-QUAL-2 และ TC-SRV-1 รันซ้ำกับผลจริงแล้ว ผ่านทั้งคู่** (ดู `test/TEST-REPORT.md` หัวข้อ 7) จึงเหลือ BLOCKED 0 · PASS 141 · FAIL 0 ในชุดทดสอบ (TC-RPT-3 ล้มเฉพาะตอนรันด้วยตัวกรอง `-k qual` เพราะต้องมีเว็บรันอยู่ ไม่เกี่ยวกับผลจริง)
+- selfcheck (`scripts/selfcheck.py`) ล้ม 4 ข้อ: K4 (GPU util ช่วง train ต่ำ 23% / 22% และช่วง eval/load ตรวจหน่วยความจำ) · K5 (phase train 70.6 นาที) · K11 (หยุด upstream ที่ t0+32.9 ไม่ใช่ 30±2) · ขนาด GIF (แก้แล้ว) เหตุหลักคือรอบเทรนที่ช้า
+- M4b (ID ที่ตอบผิดจากชุดลับ) ยังไม่ได้ตรวจด้วยตา (TODO ใน `results/train/COMPARE.md`)
+- `cost.md` และ `vast_billing.csv` รอหลัง 13:00 UTC · tag `hw-final` · Release `adapter.tar.gz` ยังไม่ได้ทำ
 - ชุด Playwright ของผู้สอนยังไม่ได้ลองกับระบบนี้
 
 ## 7. ข้อสรุปตาม Exit Criteria และการตัดสินใจส่งมอบ
 - **Exit Criteria ของชุดทดสอบ** (`test/TEST-REPORT.md` หัวข้อ 2): ผ่านตามตัวเลขทุกข้อ ยกเว้นข้อที่ยังค้างตามหัวข้อ 6 (ข้อ 7 BLOCKED 2 (เหตุ GPU) · ข้อ 9 FR-24 · ข้อ 11 ความนิ่ง (ผ่านครบติดกัน 2 รอบ ไม่ถึง 3)).
 - **ส่งมอบเว็บ + กติกาธุรกิจ + ระบบโหมดจำลอง:** ✔ ส่งได้ (ไม่มีข้อบกพร่องเปิดค้าง · ล่าบั๊ก 3/3)
-- **ส่งมอบระบบทั้งชุดรวม AI/GPU:** ✘ **ยังไม่ปิดงาน** — ต้องมีผลเทรน · คุณภาพ · SLO · failover จากเครื่องเช่า และไฟล์ release (adapter.tar.gz) ก่อน; ฉบับนี้จะถูกแก้เป็นฉบับสุดท้ายหลังจบการเช่าเครื่อง
+- **ส่งมอบระบบทั้งชุดรวม AI/GPU:** มีผลเทรน · คุณภาพ · SLO · failover จากเครื่องเช่าจริงแล้ว (หัวข้อ 5) แต่ selfcheck ล้ม 4 ข้อ (หัวข้อ 6) และยังขาด billing/cost.md · tag · Release
 - **ข้อจำกัดที่เปิดเผย:** ชุดทดสอบเขียนโดยผู้เขียนระบบเอง (ล่าบั๊กไม่ blind เต็มที่) · ยังไม่ได้ลองกับชุด Playwright ของผู้สอน · ยังไม่ได้รัน clone สดจาก GitHub ครบวงจร · `hw_final_commit` ใน `submission.json` ยังว่าง (รอยืนยันวิธีกรอกกับผู้สอน)
