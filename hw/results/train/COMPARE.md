@@ -1,5 +1,7 @@
 # COMPARE · Baseline vs โมเดลที่เทรน (ShopSnap · แทร็ก B · hw-75b-7fhuqx)
 
+> หมายเหตุความโปร่งใส: ส่วน AUTO ด้านล่างสร้างบนเครื่องเช่าโดย `eval_val.py --report` (sha256 ขึ้นต้น `3249ab06…` อยู่ใน heartbeat) ส่วน "วิเคราะห์" เขียนเพิ่มบนเครื่องเราหลังลบเครื่อง จึงทำให้ hash ของไฟล์นี้ไม่ตรง heartbeat สำเนาต้นฉบับที่ตรง hash เก็บไว้ที่ `COMPARE.auto.md`
+
 <!-- AUTO:BEGIN (eval_val.py --report) -->
 
 ## ตัวชี้วัดบน validation (tag `hw-75b-7fhuqx`)
